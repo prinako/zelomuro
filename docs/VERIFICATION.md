@@ -1,6 +1,17 @@
-# Verification Log (Milestones 0–5 + Corrective Engineering Review)
+# Verification Log (Milestones 0–5 + Corrective Review + Play Store Prep)
 
 Recorded on 2026-12-30 on Linux (`x86_64`), FVM `4.1.0`, Flutter `3.50.4` stable (Dart `3.14.4`), OpenJDK `17.0.21.1+2`, Android SDK `37.0.0`.
+
+## Google Play Store preparation (automated results)
+
+| Command / Check | Result |
+| :--- | :--- |
+| GitHub Actions CI run `52837811702` (`d0643ee`) | **Passed (`success`)** — full CI audit and build succeeded after tracking the Gradle wrapper. |
+| `./tools/build_play_bundle.sh --dry-run` | Passed (exit `0`) — `87` formatted files (`0` changed), `flutter analyze` clean, `38/38` Flutter tests passed, `:app:testDebugUnitTest` exited `0`, zero forbidden runtime SDKs. |
+| Release AAB (`build/app/outputs/bundle/release/app-release.aab`) | `49.3MB` (`48M` on disk), R8 + Dart obfuscation + `enableSplit = false` (EN/pt-BR kept together) + `ndk.debugSymbolLevel = "SYMBOL_TABLE"`. SHA-256: `712fd6a49110f3f9f4bc858490ced1914da6766bae5b6855ec47efde35e8fe00`. |
+| Deobfuscation & symbols | `build/app/outputs/mapping/release/mapping.txt` (`4.2M`), `build/play_symbols/` (`8.7M`: arm64 `3.1M`, arm `2.6M`, x64 `3.1M`). |
+| `./tools/verify_release.sh` (post-AAB Gradle update) | Passed (exit `0`) — R8 APK `53.1MB` (`51M` on disk), SHA-256 `b66a6b5e9d4e78f9c1d5a77d36dbee842f6a3eb004fc62b09610d7d29a93fb06`, exact 6-entry permission allowlist, zero forbidden runtime SDKs. |
+| Play Store graphics (`rsvg-convert`) | `docs/playstore/assets/icon_512x512.png` (`512x512`) and `docs/playstore/assets/feature_graphic_1024x500.png` (`1024x500`) rendered and visually inspected. |
 
 ## Corrective engineering & production-readiness review (automated results)
 

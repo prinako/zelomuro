@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="65%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#111D35"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.5" r="0.45">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B1120" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#1E293B" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <rect width="1024" height="500" fill="url(#grid)" opacity="0.45"/>
+  <rect width="1024" height="500" fill="url(#glow)"/>
+
+  <!-- Shield & Wall emblem -->
+  <g transform="translate(88, 92) scale(2.92)">
+    <path
+        d="M54,14 L86,27 L86,52 C86,73.5 71.8,89.8 54,95.8 C36.2,89.8 22,73.5 22,52 L22,27 Z"
+        fill="#151E30"
+        stroke="#3B82F6"
+        stroke-width="4.2"
+        stroke-linejoin="round"/>
+    <path
+        d="M37,43 L71,43 M37,54.5 L71,54.5 M37,66 L71,66 M54,43 L54,54.5 M45.5,54.5 L45.5,66 M62.5,54.5 L62.5,66 M54,66 L54,77.5"
+        fill="none"
+        stroke="#F8FAFC"
+        stroke-width="3.0"
+        stroke-linecap="round"/>
+    <path
+        d="M45.5,32.5 L62.5,32.5"
+        fill="none"
+        stroke="#10B981"
+        stroke-width="3.4"
+        stroke-linecap="round"/>
+  </g>
+
+  <!-- Right-side typography -->
+  <text x="412" y="218"
+        font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif"
+        font-size="84"
+        font-weight="700"
+        fill="#F8FAFC"
+        letter-spacing="-1">Zelomuro</text>
+
+  <text x="416" y="268"
+        font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif"
+        font-size="30"
+        font-weight="500"
+        fill="#94A3B8"
+        letter-spacing="1.2">Privacy Guardian</text>
+
+  <!-- Pill badge -->
+  <rect x="416" y="302" width="374" height="44" rx="22"
+        fill="#064E3B" fill-opacity="0.55"
+        stroke="#10B981" stroke-width="1.5"/>
+  <circle cx="444" cy="324" r="6" fill="#10B981"/>
+  <text x="464" y="331"
+        font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif"
+        font-size="19"
+        font-weight="600"
+        fill="#D1FAE5">100% On-Device · No Cloud</text>
+
+  <text x="416" y="394"
+        font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif"
+        font-size="24"
+        font-weight="400"
+        fill="#CBD5E1">Your data. Your rules.</text>
+</svg>

@@ -2,7 +2,7 @@
 
 ## 1. Owner decisions (required before public release)
 - [ ] Choose and add root `LICENSE` file (currently omitted; bundled fonts remain SIL OFL 1.1).
-- [ ] Choose distribution channel (F-Droid / direct APK / Google Play). If publishing on Google Play, submit the `specialUse` (`vpn`) foreground service declaration with justification and demo video.
+- [ ] Choose distribution channel (F-Droid / direct APK / Google Play). For Google Play, see [playstore/PLAY_CONSOLE_GUIDE.md](playstore/PLAY_CONSOLE_GUIDE.md), [STORE_LISTING_EN.md](playstore/STORE_LISTING_EN.md), [STORE_LISTING_PT_BR.md](playstore/STORE_LISTING_PT_BR.md), [PRIVACY_POLICY.md](playstore/PRIVACY_POLICY.md), and build the signed AAB via `./tools/build_play_bundle.sh`.
 - [ ] Generate a production Android signing keystore **outside** the repository, copy `android/key.properties.example` to `android/key.properties` (gitignored), and build with `-PzelomuroRequireReleaseSigning=true`.
 - [ ] Generate an offline ECDSA P-256 rule-signing keypair using `tools/sign_rules.sh keygen` (keep private key offline!) and pass `-PzelomuroRulePubKey=<base64>` (or create gitignored `android/rule_trust_anchor.properties`) to replace the placeholder trust anchor.
 - [ ] Verify domain/trademark availability before referencing `zelomuro.prinako.online` publicly.
@@ -34,3 +34,9 @@ Confirm:
 - [ ] **Corrupted rule import**: Attempt to import a tampered JSON file and confirm *Signature verification failed* while existing rules remain active.
 - [ ] **Idle-vs-baseline network capture**: On an isolated lab router/capture host, compare idle Zelomuro traffic against a device baseline for 15+ minutes and confirm zero app-initiated outbound requests.
 - [ ] **Accessibility & localization**: Visually check EN and Brazilian Portuguese at maximum OS display and font size settings.
+
+## 4. Google Play submission items (owner-only)
+- [ ] Host [PRIVACY_POLICY.md](playstore/PRIVACY_POLICY.md) / [PRIVACY_POLICY_PT_BR.md](playstore/PRIVACY_POLICY_PT_BR.md) at a public HTTPS URL with a real support contact email.
+- [ ] Capture 2–8 phone screenshots from the signed release build on a physical device.
+- [ ] Record the 30–60s unedited demo video for the `VpnService` and `specialUse` (`vpn`) foreground service declarations.
+- [ ] Run `./tools/build_play_bundle.sh` (without `--dry-run`) using your upload keystore and offline P-256 rule trust anchor, then upload `app-release.aab` and `mapping.txt` to a closed test track first.

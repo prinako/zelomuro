@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#0B1120"/>
+  <!-- Minimalist shield outline centered on 108x108 canvas -->
+  <path
+      d="M54,18 L84,30.5 L84,54 C84,74.2 70.6,89.4 54,95 C37.4,89.4 24,74.2 24,54 L24,30.5 Z"
+      fill="#151E30"
+      stroke="#3B82F6"
+      stroke-width="4.5"
+      stroke-linejoin="round"/>
+  <!-- Subtle inner wall / brick courses representing Zelomuro -->
+  <path
+      d="M38,44 L70,44 M38,55 L70,55 M38,66 L70,66 M54,44 L54,55 M46,55 L46,66 M62,55 L62,66 M54,66 L54,77"
+      fill="none"
+      stroke="#F8FAFC"
+      stroke-width="3.2"
+      stroke-linecap="round"/>
+  <!-- Accent capstone bar -->
+  <path
+      d="M46,34 L62,34"
+      fill="none"
+      stroke="#10B981"
+      stroke-width="3.6"
+      stroke-linecap="round"/>
+</svg>
