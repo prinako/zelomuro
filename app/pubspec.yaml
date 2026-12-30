@@ -1,0 +1,45 @@
+name: zelomuro
+description: "Zelomuro – Privacy Guardian: local-first Android privacy and app permission review."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  pigeon: ^32.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/fonts/Metrophobic/OFL.txt
+    - assets/fonts/Geist/OFL.txt
+    - assets/fonts/GeistMono/OFL.txt
+
+  fonts:
+    - family: Metrophobic
+      fonts:
+        - asset: assets/fonts/Metrophobic/Metrophobic-Regular.ttf
+          weight: 400
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist/Geist-Variable.ttf
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono/GeistMono-Variable.ttf

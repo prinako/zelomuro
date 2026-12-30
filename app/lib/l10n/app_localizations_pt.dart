@@ -1,0 +1,590 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appName => 'Zelomuro';
+
+  @override
+  String get appFullTitle => 'Zelomuro – Privacy Guardian';
+
+  @override
+  String get appTagline => 'Seus dados. Suas regras.';
+
+  @override
+  String get onDeviceBadge => '100% Local · Sem Nuvem';
+
+  @override
+  String get navDashboard => 'Início';
+
+  @override
+  String get navApps => 'Apps';
+
+  @override
+  String get navFirewall => 'Firewall';
+
+  @override
+  String get navActivity => 'Atividade';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get simulatedBannerTitle => 'Prévia simulada';
+
+  @override
+  String get simulatedBannerBody =>
+      'Estes números e eventos são dados sintéticos de protótipo. O monitoramento real de rede chega no marco 2.';
+
+  @override
+  String get simulatedTag => 'Simulado';
+
+  @override
+  String get unavailableTag => 'Indisponível';
+
+  @override
+  String get comingInMilestone2 => 'Previsto para o marco 2';
+
+  @override
+  String get statusObserved => 'Observado';
+
+  @override
+  String get statusInferredRisk => 'Risco inferido';
+
+  @override
+  String get statusOsLimit => 'Limite do SO';
+
+  @override
+  String get statusBlocked => 'Bloqueado';
+
+  @override
+  String get statusGap => 'Lacuna de monitoramento';
+
+  @override
+  String get actionRetry => 'Tentar novamente';
+
+  @override
+  String get actionSkip => 'Pular';
+
+  @override
+  String get actionNext => 'Próximo';
+
+  @override
+  String get actionGetStarted => 'Abrir o Zelomuro';
+
+  @override
+  String get actionDone => 'Concluir';
+
+  @override
+  String get actionCancel => 'Cancelar';
+
+  @override
+  String get actionClearSearch => 'Limpar busca';
+
+  @override
+  String get actionInspectApp => 'Inspecionar app';
+
+  @override
+  String get actionReviewRules => 'Revisar regras';
+
+  @override
+  String get actionOpenAndroidSettings => 'Abrir Ajustes do Android';
+
+  @override
+  String get actionOpenPrivacySettings => 'Abrir configurações de privacidade';
+
+  @override
+  String get actionRefresh => 'Atualizar';
+
+  @override
+  String get onboardingTitle1 => 'Veja o que os apps podem acessar';
+
+  @override
+  String get onboardingBody1 =>
+      'O Zelomuro analisa os apps visíveis neste perfil e mostra permissões solicitadas e concedidas para câmera, microfone, contatos, fotos e localização.';
+
+  @override
+  String get onboardingTitle2 => 'Tudo permanece neste dispositivo';
+
+  @override
+  String get onboardingBody2 =>
+      'Sem conta, sem nuvem, sem telemetria e sem a permissão INTERNET na versão release de inventário. Nesta primeira etapa, tudo fica apenas na memória.';
+
+  @override
+  String get onboardingTitle3 => 'Transparência sobre limites';
+
+  @override
+  String get onboardingBody3 =>
+      'Uma permissão concedida não prova uso. O firewall local ainda não está ativo e os números de rede do protótipo estão marcados como simulados.';
+
+  @override
+  String onboardingStepSemantics(int current, int total) {
+    return 'Etapa $current de $total';
+  }
+
+  @override
+  String get dashboardProtectionTitle => 'Proteção indisponível';
+
+  @override
+  String get dashboardProtectionSubtitle =>
+      'O firewall local ainda não foi implementado';
+
+  @override
+  String get dashboardProtectionBody =>
+      'Nenhum tráfego está sendo interceptado ou bloqueado. O firewall via Android VpnService está planejado para o marco 2. O Zelomuro nunca exibe proteção ativa quando o túnel não está disponível.';
+
+  @override
+  String get dashboardEnableProtection => 'Ativar proteção';
+
+  @override
+  String get dashboardProtectionUnavailableNote =>
+      'Indisponível no marco 1 (apenas inventário).';
+
+  @override
+  String get dashboardMetricMonitored => 'Apps monitorados';
+
+  @override
+  String get dashboardMetricMonitoredReal => 'Contagem real do inventário';
+
+  @override
+  String get dashboardMetricMonitoredLoading => 'Carregando…';
+
+  @override
+  String get dashboardMetricMonitoredError => 'Indisponível';
+
+  @override
+  String dashboardMetricMonitoredSubtitle(int systemCount) {
+    return '$systemCount do sistema visíveis';
+  }
+
+  @override
+  String get dashboardMetricBlocked => 'Bloqueios (24h)';
+
+  @override
+  String get dashboardMetricTrackers => 'Rastreadores';
+
+  @override
+  String get dashboardMetricTraffic => 'Tráfego (24h)';
+
+  @override
+  String get dashboardTrafficTitle => 'Tráfego de rede (simulado)';
+
+  @override
+  String dashboardTrafficCaption(
+    String hour,
+    String down,
+    String up,
+    int blocked,
+  ) {
+    return '$hour · $down ↓ · $up ↑ · $blocked bloqueados';
+  }
+
+  @override
+  String get dashboardRange1h => '1H';
+
+  @override
+  String get dashboardRange6h => '6H';
+
+  @override
+  String get dashboardRange24h => '24H';
+
+  @override
+  String get dashboardTapBarHint => 'Toque em uma barra para inspecionar';
+
+  @override
+  String get dashboardNow => 'Agora';
+
+  @override
+  String get dashboardAttentionTitle => 'Requer atenção (simulado)';
+
+  @override
+  String get dashboardRecentEventsTitle => 'Eventos recentes (simulado)';
+
+  @override
+  String get appsTitle => 'Apps';
+
+  @override
+  String get appsSearchHint => 'Buscar por nome ou pacote';
+
+  @override
+  String get appsShowSystem => 'Mostrar apps do sistema';
+
+  @override
+  String get appsSortLabel => 'Ordenar';
+
+  @override
+  String get appsSortName => 'Nome (A–Z)';
+
+  @override
+  String get appsSortGrants => 'Mais permissões sensíveis';
+
+  @override
+  String get appsSummaryTitle => 'Permissões sensíveis concedidas';
+
+  @override
+  String appsCoverageNotice(int count) {
+    return 'Exibindo $count apps visíveis para o Zelomuro. As regras de visibilidade do Android podem ocultar outros apps neste perfil.';
+  }
+
+  @override
+  String get appsGrantDoesNotProveUse =>
+      'Uma permissão concedida não prova que o app a utiliza. O Android não permite que apps leiam o histórico de câmera ou microfone de outros apps — confira o Painel de privacidade.';
+
+  @override
+  String get appsLoading => 'Lendo apps instalados do Android…';
+
+  @override
+  String get appsEmpty => 'Nenhum app corresponde ao filtro atual.';
+
+  @override
+  String get appsErrorTitle => 'Não foi possível carregar o inventário';
+
+  @override
+  String get appsErrorBody =>
+      'O Android não retornou os dados dos pacotes. Verifique se o app está rodando no Android e tente novamente.';
+
+  @override
+  String get appsSystemBadge => 'Sistema';
+
+  @override
+  String get appsNoSensitiveGrants => 'Nenhuma permissão revisada concedida';
+
+  @override
+  String appsGrantsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count concedidas',
+      one: '1 concedida',
+      zero: '0 concedidas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsRefreshOnReturnNote =>
+      'O inventário é atualizado automaticamente ao voltar dos Ajustes do Android.';
+
+  @override
+  String get appDetailTitle => 'Detalhes do app';
+
+  @override
+  String get appDetailPackage => 'Pacote';
+
+  @override
+  String get appDetailVersion => 'Versão';
+
+  @override
+  String get appDetailTargetSdk => 'SDK alvo';
+
+  @override
+  String get appDetailInstalled => 'Instalado em';
+
+  @override
+  String get appDetailUpdated => 'Atualizado em';
+
+  @override
+  String get appDetailTypeUser => 'App do usuário';
+
+  @override
+  String get appDetailTypeSystem => 'App do sistema';
+
+  @override
+  String get appDetailPermissionsTitle => 'Permissões revisadas';
+
+  @override
+  String get appDetailPermissionsNote =>
+      'O Zelomuro não pode revogar permissões diretamente. Abra os Ajustes do Android para alterá-las; a lista atualiza ao voltar.';
+
+  @override
+  String get appDetailPrivacyDashboardGuidance =>
+      'O Android não oferece um atalho público para apps abrirem o Painel de privacidade diretamente. Abra as configurações de privacidade e acesse Configurações › Segurança e privacidade › Privacidade › Painel de privacidade.';
+
+  @override
+  String get appDetailNotFound =>
+      'Este app não está mais instalado ou visível neste perfil.';
+
+  @override
+  String get appDetailSettingsUnavailable =>
+      'O Android não conseguiu abrir essa tela de ajustes neste dispositivo.';
+
+  @override
+  String get appDetailVersionUnknown => 'Desconhecida';
+
+  @override
+  String get appDetailBackgroundLocation =>
+      'Inclui acesso à localização em segundo plano';
+
+  @override
+  String get appDetailLegacyStorage =>
+      'Concedida pela permissão legada de armazenamento';
+
+  @override
+  String get permCamera => 'Câmera';
+
+  @override
+  String get permMicrophone => 'Microfone';
+
+  @override
+  String get permContacts => 'Contatos';
+
+  @override
+  String get permPhotos => 'Fotos e vídeos';
+
+  @override
+  String get permLocation => 'Localização';
+
+  @override
+  String get permStateAllowed => 'Permitida';
+
+  @override
+  String get permStateAllowedPrecise => 'Permitida (precisa)';
+
+  @override
+  String get permStateLimited => 'Limitada';
+
+  @override
+  String get permStateLimitedPhotos => 'Limitada (fotos selecionadas)';
+
+  @override
+  String get permStateLimitedLocation => 'Limitada (aproximada)';
+
+  @override
+  String get permStateNotAllowed => 'Não permitida agora';
+
+  @override
+  String get permStateNotAllowedDetail =>
+      'Solicitada, negada no momento ou configurada para perguntar sempre';
+
+  @override
+  String get permStateNotRequested => 'Não solicitada';
+
+  @override
+  String get permStateUnknown => 'Desconhecida';
+
+  @override
+  String get permStateUnknownDetail =>
+      'Não foi possível determinar o estado pelo PackageManager';
+
+  @override
+  String get firewallTitle => 'Firewall';
+
+  @override
+  String get firewallUnavailableTitle => 'Firewall local indisponível';
+
+  @override
+  String get firewallUnavailableBody =>
+      'A filtragem por app com Android VpnService chega no marco 2. Nenhum túnel VPN é criado e nenhum tráfego é bloqueado nesta versão.';
+
+  @override
+  String get firewallDisclosureTitle => 'Limites importantes';
+
+  @override
+  String get firewallDisclosureBody =>
+      'Mesmo quando o firewall estiver disponível, apps permitidos ainda podem enviar dados aos seus destinos. Bloquear uma conexão não desfaz envios anteriores.';
+
+  @override
+  String get firewallSampleRulesTitle =>
+      'Políticas por app planejadas (simulado)';
+
+  @override
+  String get firewallWifiLabel => 'Wi-Fi';
+
+  @override
+  String get firewallMobileLabel => 'Móvel';
+
+  @override
+  String get firewallRuleHint => 'Controles desabilitados até o marco 2.';
+
+  @override
+  String get activityTitle => 'Atividade';
+
+  @override
+  String get activityUnavailableNote =>
+      'O registro real de rede e o histórico persistente ainda não existem. Os itens abaixo são exemplos sintéticos que mostram como eventos observados, riscos inferidos e lacunas serão separados.';
+
+  @override
+  String get activityFilterAll => 'Tudo';
+
+  @override
+  String get activityFilterObserved => 'Observado';
+
+  @override
+  String get activityFilterInferred => 'Inferido';
+
+  @override
+  String get activityFilterGaps => 'Lacunas';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsAppearanceSection => 'Aparência e idioma';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Padrão do sistema';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Escuro';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsLanguageSystem => 'Padrão do sistema';
+
+  @override
+  String get settingsLanguageEn => 'English (US)';
+
+  @override
+  String get settingsLanguagePtBr => 'Português (Brasil)';
+
+  @override
+  String get settingsInMemoryNote =>
+      'Tema e idioma ficam apenas na memória no marco 1 e voltam ao padrão ao reiniciar o app.';
+
+  @override
+  String get settingsHistorySection => 'Histórico e dados';
+
+  @override
+  String get settingsHistoryPause => 'Pausar registro de eventos';
+
+  @override
+  String get settingsHistoryExpiry => 'Expiração automática';
+
+  @override
+  String get settingsHistoryDelete => 'Apagar histórico salvo';
+
+  @override
+  String get settingsHistoryUnavailable =>
+      'Nenhum histórico é salvo no marco 1.';
+
+  @override
+  String get settingsPrivacySection => 'Privacidade e transparência';
+
+  @override
+  String get settingsPrivacyStatement => 'Compromissos de privacidade';
+
+  @override
+  String get settingsPrivacyStatementSub =>
+      'Sem servidor, sem telemetria, sem INTERNET na release';
+
+  @override
+  String get settingsOnboardingReplay => 'Rever introdução';
+
+  @override
+  String get settingsOnboardingReplaySub =>
+      'Releia os objetivos e limites do Zelomuro';
+
+  @override
+  String get settingsAbout => 'Sobre o Zelomuro';
+
+  @override
+  String get settingsAboutSub => 'Versão, slogan e licenças de código aberto';
+
+  @override
+  String get privacyTitle => 'Compromissos de privacidade';
+
+  @override
+  String get privacyBodyNoCloud =>
+      'O Zelomuro não tem servidor, contas, analytics, SDKs de anúncio, telemetria, relatório remoto de falhas nem configuração remota.';
+
+  @override
+  String get privacyBodyNoNetwork =>
+      'A versão release de inventário não solicita a permissão android.permission.INTERNET. Fontes e recursos são empacotados localmente.';
+
+  @override
+  String get privacyBodyInMemory =>
+      'No marco 1, o inventário de apps, o cache de ícones, o tema e o idioma ficam somente na memória. Backups do Android e transferências de dispositivo estão desativados.';
+
+  @override
+  String get privacyBodyLimits =>
+      'Este app não observa o uso de sensores dentro de outros apps, não inspeciona tráfego criptografado e não garante detecção de spyware.';
+
+  @override
+  String get aboutTitle => 'Sobre';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Um guardião de privacidade local para Android feito para ajudar você a ver o que os apps instalados podem acessar, entender os limites com honestidade e manter o controle dos seus dados.';
+
+  @override
+  String get aboutReferenceSite =>
+      'Site de referência (não acessado automaticamente): zelomuro.prinako.online';
+
+  @override
+  String get aboutLicenses => 'Licenças de código aberto e fontes';
+
+  @override
+  String get aboutLicenseStatus =>
+      'Licença do projeto: indefinida (fontes empacotadas sob SIL OFL 1.1).';
+
+  @override
+  String get simAttnSocialTitle => 'Luminary Social (exemplo)';
+
+  @override
+  String get simAttnSocialDetail =>
+      '14 picos de envio em segundo plano com a tela apagada. Permissão de microfone concedida (uso real não é observável por apps).';
+
+  @override
+  String get simAttnShopTitle => 'QuickCart (exemplo)';
+
+  @override
+  String get simAttnShopDetail =>
+      'Contatou 6 domínios rastreadores conhecidos em 24h; 412 requisições bloqueadas por regras locais.';
+
+  @override
+  String get simEventTrackerTitle => 'Bloqueado metrics.adpulse.example';
+
+  @override
+  String get simEventTrackerSub => 'QuickCart (exemplo) · há 2m';
+
+  @override
+  String get simEventSpikeTitle => 'Pico de envio em segundo plano (18,4 MB)';
+
+  @override
+  String get simEventSpikeSub => 'DocuScan (exemplo) · há 19m';
+
+  @override
+  String get simEventSystemTitle => 'App protegido pelo sistema excluído';
+
+  @override
+  String get simEventSystemSub => 'Android OS · há 1h';
+
+  @override
+  String get simEventGapTitle => 'Monitoramento pausado com túnel parado';
+
+  @override
+  String get simEventGapSub => 'Nenhum evento registrado entre 11:20 e 11:45';
+
+  @override
+  String get simEventPermTitle =>
+      'Permissão de localização mudou entre varreduras';
+
+  @override
+  String get simEventPermSub => 'VeloMap (exemplo) · há 3h';
+
+  @override
+  String get simEventAllowedTitle => 'Permitido api.weather.example (HTTPS)';
+
+  @override
+  String get simEventAllowedSub => 'SkyBrief (exemplo) · há 4h';
+}

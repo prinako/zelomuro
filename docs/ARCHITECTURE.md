@@ -1,0 +1,59 @@
+# Architecture
+
+Zelomuro uses **MVVM with Clean Architecture** in Flutter, **Riverpod** (`Notifier` / `AsyncNotifier`) for state management and dependency injection, and **Pigeon** for a typed, in-process bridge to Kotlin Android APIs.
+
+## Layer boundaries
+
+```mermaid
+flowchart LR
+  subgraph Presentation["Presentation (Flutter)"]
+    V["Screens & Widgets"] --> VM["ViewModels (Riverpod Notifier / AsyncNotifier)"]
+  end
+  subgraph Domain["Domain (Pure Dart)"]
+    UC["Use Cases"] --> R["Repository Interface"]
+    PR["PermissionRules"]
+    E["Entities"]
+  end
+  subgraph Data["Data"]
+    RI["Repository Impl (LRU icon cache)"] -.implements.-> R
+    DS["InventoryPlatformDataSource"]
+    PG["Pigeon Client (inventory_api.g.dart)"]
+  end
+  subgraph Android["Android Native (Kotlin)"]
+    K["InventoryHostApiImpl"] --> PM["PackageManager / Settings Intents"]
+  end
+
+  VM --> UC
+  RI --> DS --> PG --> K
+```
+
+- **Domain (`lib/features/apps/domain/`)**: Pure Dart with zero Flutter imports. Holds entities (`InstalledApp`, `AppInventory`, `ReviewedPermission`, `SettingsLaunchResult`), `PermissionRules` (unit-tested mapping from Android permission strings/flags to reviewed categories and states), repository interfaces, and use cases.
+- **Data (`lib/features/apps/data/`)**: Wraps the Pigeon-generated `InventoryHostApi` behind `InventoryPlatformDataSource` so tests can substitute `FakeInventoryDataSource` without touching platform channels. `InventoryRepositoryImpl` maps DTOs to domain entities and maintains a bounded in-memory LRU cache (128 entries) for app icons.
+- **Presentation (`lib/features/*/presentation/`)**: Riverpod `Notifier` and `AsyncNotifier` classes serve as ViewModels. Screens render state and forward user actions.
+- **Core (`lib/core/`)**: Theme tokens (`ZelomuroColors`, `ZelomuroStatusColors`, `ZelomuroTypography`, `ZelomuroSpacing`, `ZelomuroRadii`, `ZelomuroMotion`), in-memory `AppPreferencesViewModel` (theme mode and locale), and shared UI components.
+- **Simulation (`lib/simulation/`)**: Contains prototype data wrapped in `Simulated<T>`. Screens rendering `Simulated<T>` must display `SimulatedBanner`.
+
+## Navigation
+
+A single `HomeShell` uses Material 3 `NavigationBar` + `IndexedStack` for the five destinations:
+
+1. **Dashboard** (`ShellTab.dashboard`) — Sentinel Shield concept, truthful unavailable protection hero, real *Monitored apps* count, simulated traffic/attention/event sections.
+2. **Apps** (`ShellTab.apps`) — Real in-memory `PackageManager` inventory, search, system-app filter, sort, permission category chips, coverage notices, and `AppDetailScreen`.
+3. **Firewall** (`ShellTab.firewall`) — Unavailable feature card, disclosure limits, simulated per-app rules with disabled switches.
+4. **Activity** (`ShellTab.activity`) — Simulated timeline separating Observed, Inferred risk, OS limit, and Monitoring gap entries.
+5. **Settings** (`ShellTab.settings`) — In-memory theme/language selectors, unavailable history placeholders, privacy commitments, replayable onboarding, and About screen with `showLicensePage`.
+
+`HomeShell` owns an `AppLifecycleListener` that triggers `appsViewModelProvider.notifier.onAppResumed()`. A refresh occurs only if the user previously launched Android App Settings or Privacy Settings from Zelomuro.
+
+## Native Android integration
+
+`pigeons/inventory_api.dart` defines `InventoryHostApi` with four calls:
+
+| Method | Behavior |
+| :--- | :--- |
+| `loadInventory()` (`@async`) | Runs `PackageManager.getInstalledPackages` with `GET_PERMISSIONS` on a single-thread `ExecutorService` (`suspendCoroutine`), using `PackageInfoFlags` on API 33+. |
+| `loadAppIcon(packageName, sizePx)` | Loads the app icon drawable, clamps size to `24..256`, encodes as PNG bytes, returns `null` if unavailable. |
+| `openAppSettings(packageName)` | Verifies visibility with `getPackageInfo`, returning `packageNotFound` if gone, then launches `ACTION_APPLICATION_DETAILS_SETTINGS`. |
+| `openPrivacySettings()` | Launches `Settings.ACTION_PRIVACY_SETTINGS`, falling back to `Settings.ACTION_SETTINGS`. Returns `unavailable` on `ActivityNotFoundException` or `SecurityException`. |
+
+Third-party apps have no supported public intent to open Android's Privacy Dashboard directly (`ACTION_VIEW_PERMISSION_USAGE` requires the system permission `START_VIEW_PERMISSION_USAGE`), so the UI opens privacy settings and shows step-by-step guidance.

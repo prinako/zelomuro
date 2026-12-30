@@ -1,0 +1,16 @@
+# Development Roadmap
+
+| Milestone | Scope | Status |
+| :--- | :--- | :--- |
+| **M0 — Initialization & Prototype UI** | FVM + Flutter 3.50.4 setup, `online.prinako.zelomuro`, MVVM + Clean Architecture + Riverpod, EN/pt-BR l10n, M3 light/dark themes from Stitch `DESIGN.md`, bundled OFL fonts, adaptive shield+wall icon & splash, 5-destination UI with labeled synthetic data and truthful protection state, docs, threat model, dependency review. | **Done (this commit)** |
+| **M1 — Inventory & Permission Review (in-memory)** | Pigeon bridge to `PackageManager` (`<queries>` launcher intent, no `QUERY_ALL_PACKAGES`), Camera/Microphone/Contacts/Photos/Location mapping (including Limited/Partial states), coverage notices, app details, Android Settings deep links, Privacy Dashboard guidance, auto-refresh on resume, no `INTERNET` in release. | **Done (this commit)** |
+| **M2 — Local Firewall & Traffic Analysis** | Explicit consent flow, Android `VpnService` local tunnel (visible notification & stop action, VPN conflict handling), per-app allow/block (Wi-Fi/cellular policies), TCP/UDP flow attribution where supported, explicit handling of unknown/shared UIDs, live/optional flow log. Requires dedicated security & manifest review before adding `INTERNET` or VPN permissions. | Planned |
+| **M3 — Local History & Explainable Warnings** | Searchable per-app timelines for installs, updates, removals, permission changes between scans, and network decisions; monitoring gap markers; explainable rule-based alerts with undo actions; no ML/numerical spyware scores until validated. | Planned |
+| **M4 — Encrypted Persistence & Data Lifecycle** | Evaluate SQLCipher with random key protected by Android Keystore; pause recording, retention limits, automatic expiry, explicit deletion, backup exclusion verification, corrupted rule import testing. | Planned |
+| **M5 — Release Hardening & Independent Verification** | Signed release pipeline, reproducible dependency audit, independent packet capture against idle baseline and controlled test app, real-device verification across Android versions, accessibility/pt-BR sign-off, license & release channel decision. | Planned |
+
+## Milestone gates
+
+- **Do not** display active protection until the `VpnService` tunnel is actually running and verified.
+- **Do not** add `QUERY_ALL_PACKAGES` without reviewing Play policy eligibility and documenting the trade-off.
+- **Do not** persist sensitive inventories or traffic history before key protection, deletion, and backup exclusion are tested.

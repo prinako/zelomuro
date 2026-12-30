@@ -1,0 +1,1174 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('pt'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro'**
+  String get appName;
+
+  /// No description provided for @appFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro – Privacy Guardian'**
+  String get appFullTitle;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data. Your rules.'**
+  String get appTagline;
+
+  /// No description provided for @onDeviceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'100% On-Device · No Cloud'**
+  String get onDeviceBadge;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// No description provided for @navApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get navApps;
+
+  /// No description provided for @navFirewall.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall'**
+  String get navFirewall;
+
+  /// No description provided for @navActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get navActivity;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @simulatedBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated preview'**
+  String get simulatedBannerTitle;
+
+  /// No description provided for @simulatedBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These figures and events are synthetic prototype data. Real network monitoring arrives in milestone 2.'**
+  String get simulatedBannerBody;
+
+  /// No description provided for @simulatedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated'**
+  String get simulatedTag;
+
+  /// No description provided for @unavailableTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailableTag;
+
+  /// No description provided for @comingInMilestone2.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in milestone 2'**
+  String get comingInMilestone2;
+
+  /// No description provided for @statusObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed'**
+  String get statusObserved;
+
+  /// No description provided for @statusInferredRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Inferred risk'**
+  String get statusInferredRisk;
+
+  /// No description provided for @statusOsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'OS limit'**
+  String get statusOsLimit;
+
+  /// No description provided for @statusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get statusBlocked;
+
+  /// No description provided for @statusGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring gap'**
+  String get statusGap;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get actionRetry;
+
+  /// No description provided for @actionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get actionSkip;
+
+  /// No description provided for @actionNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get actionNext;
+
+  /// No description provided for @actionGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Zelomuro'**
+  String get actionGetStarted;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get actionDone;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @actionClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get actionClearSearch;
+
+  /// No description provided for @actionInspectApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect app'**
+  String get actionInspectApp;
+
+  /// No description provided for @actionReviewRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Review rules'**
+  String get actionReviewRules;
+
+  /// No description provided for @actionOpenAndroidSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Android settings'**
+  String get actionOpenAndroidSettings;
+
+  /// No description provided for @actionOpenPrivacySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open privacy settings'**
+  String get actionOpenPrivacySettings;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'See what apps can access'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro reviews installed apps visible in this profile and shows requested versus granted permissions for camera, microphone, contacts, photos, and location.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'No account, no cloud, no telemetry, and no INTERNET permission in the inventory release build. In this first slice, all app data stays in memory only.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Honest about limits'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'A permission grant does not prove use. The local firewall is not active yet, and any prototype network figures are clearly labeled as simulated.'**
+  String get onboardingBody3;
+
+  /// No description provided for @onboardingStepSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStepSemantics(int current, int total);
+
+  /// No description provided for @dashboardProtectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection unavailable'**
+  String get dashboardProtectionTitle;
+
+  /// No description provided for @dashboardProtectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local firewall is not built yet'**
+  String get dashboardProtectionSubtitle;
+
+  /// No description provided for @dashboardProtectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No traffic is being intercepted or blocked. The Android VpnService firewall is planned for milestone 2. Zelomuro never reports active protection when the tunnel is unavailable.'**
+  String get dashboardProtectionBody;
+
+  /// No description provided for @dashboardEnableProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable protection'**
+  String get dashboardEnableProtection;
+
+  /// No description provided for @dashboardProtectionUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable in milestone 1 (inventory only).'**
+  String get dashboardProtectionUnavailableNote;
+
+  /// No description provided for @dashboardMetricMonitored.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitored apps'**
+  String get dashboardMetricMonitored;
+
+  /// No description provided for @dashboardMetricMonitoredReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Real inventory count'**
+  String get dashboardMetricMonitoredReal;
+
+  /// No description provided for @dashboardMetricMonitoredLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get dashboardMetricMonitoredLoading;
+
+  /// No description provided for @dashboardMetricMonitoredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get dashboardMetricMonitoredError;
+
+  /// No description provided for @dashboardMetricMonitoredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{systemCount} system visible'**
+  String dashboardMetricMonitoredSubtitle(int systemCount);
+
+  /// No description provided for @dashboardMetricBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked (24h)'**
+  String get dashboardMetricBlocked;
+
+  /// No description provided for @dashboardMetricTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get dashboardMetricTrackers;
+
+  /// No description provided for @dashboardMetricTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic (24h)'**
+  String get dashboardMetricTraffic;
+
+  /// No description provided for @dashboardTrafficTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network traffic (simulated)'**
+  String get dashboardTrafficTitle;
+
+  /// No description provided for @dashboardTrafficCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'{hour} · {down} ↓ · {up} ↑ · {blocked} blocked'**
+  String dashboardTrafficCaption(
+    String hour,
+    String down,
+    String up,
+    int blocked,
+  );
+
+  /// No description provided for @dashboardRange1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1H'**
+  String get dashboardRange1h;
+
+  /// No description provided for @dashboardRange6h.
+  ///
+  /// In en, this message translates to:
+  /// **'6H'**
+  String get dashboardRange6h;
+
+  /// No description provided for @dashboardRange24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24H'**
+  String get dashboardRange24h;
+
+  /// No description provided for @dashboardTapBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a bar to inspect'**
+  String get dashboardTapBarHint;
+
+  /// No description provided for @dashboardNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get dashboardNow;
+
+  /// No description provided for @dashboardAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires attention (simulated)'**
+  String get dashboardAttentionTitle;
+
+  /// No description provided for @dashboardRecentEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent privacy events (simulated)'**
+  String get dashboardRecentEventsTitle;
+
+  /// No description provided for @appsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get appsTitle;
+
+  /// No description provided for @appsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or package'**
+  String get appsSearchHint;
+
+  /// No description provided for @appsShowSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Show system apps'**
+  String get appsShowSystem;
+
+  /// No description provided for @appsSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get appsSortLabel;
+
+  /// No description provided for @appsSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (A–Z)'**
+  String get appsSortName;
+
+  /// No description provided for @appsSortGrants.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sensitive grants'**
+  String get appsSortGrants;
+
+  /// No description provided for @appsSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive permission grants'**
+  String get appsSummaryTitle;
+
+  /// No description provided for @appsCoverageNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} apps visible to Zelomuro. Android package visibility rules may hide other apps in this profile.'**
+  String appsCoverageNotice(int count);
+
+  /// No description provided for @appsGrantDoesNotProveUse.
+  ///
+  /// In en, this message translates to:
+  /// **'A permission grant does not prove the app uses it. Android does not let apps read another app\'s camera or microphone history — check the Privacy dashboard.'**
+  String get appsGrantDoesNotProveUse;
+
+  /// No description provided for @appsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading installed apps from Android…'**
+  String get appsLoading;
+
+  /// No description provided for @appsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps match your current filter.'**
+  String get appsEmpty;
+
+  /// No description provided for @appsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load app inventory'**
+  String get appsErrorTitle;
+
+  /// No description provided for @appsErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not return package information. Check that this build is running on Android and try again.'**
+  String get appsErrorBody;
+
+  /// No description provided for @appsSystemBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get appsSystemBadge;
+
+  /// No description provided for @appsNoSensitiveGrants.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewed permissions granted'**
+  String get appsNoSensitiveGrants;
+
+  /// No description provided for @appsGrantsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 granted} =1{1 granted} other{{count} granted}}'**
+  String appsGrantsCount(int count);
+
+  /// No description provided for @appsRefreshOnReturnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory refreshes automatically when you return from Android settings.'**
+  String get appsRefreshOnReturnNote;
+
+  /// No description provided for @appDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App details'**
+  String get appDetailTitle;
+
+  /// No description provided for @appDetailPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get appDetailPackage;
+
+  /// No description provided for @appDetailVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get appDetailVersion;
+
+  /// No description provided for @appDetailTargetSdk.
+  ///
+  /// In en, this message translates to:
+  /// **'Target SDK'**
+  String get appDetailTargetSdk;
+
+  /// No description provided for @appDetailInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'First installed'**
+  String get appDetailInstalled;
+
+  /// No description provided for @appDetailUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get appDetailUpdated;
+
+  /// No description provided for @appDetailTypeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User app'**
+  String get appDetailTypeUser;
+
+  /// No description provided for @appDetailTypeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System app'**
+  String get appDetailTypeSystem;
+
+  /// No description provided for @appDetailPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed permissions'**
+  String get appDetailPermissionsTitle;
+
+  /// No description provided for @appDetailPermissionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro cannot revoke permissions directly. Open Android settings to change them; the list refreshes when you return.'**
+  String get appDetailPermissionsNote;
+
+  /// No description provided for @appDetailPrivacyDashboardGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Android does not provide a public shortcut for apps to open the Privacy dashboard directly. Open privacy settings, then go to Settings › Security & privacy › Privacy › Privacy dashboard.'**
+  String get appDetailPrivacyDashboardGuidance;
+
+  /// No description provided for @appDetailNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is no longer installed or visible in this profile.'**
+  String get appDetailNotFound;
+
+  /// No description provided for @appDetailSettingsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Android could not open that settings screen on this device.'**
+  String get appDetailSettingsUnavailable;
+
+  /// No description provided for @appDetailVersionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get appDetailVersionUnknown;
+
+  /// No description provided for @appDetailBackgroundLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes background location access'**
+  String get appDetailBackgroundLocation;
+
+  /// No description provided for @appDetailLegacyStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted via legacy storage permission'**
+  String get appDetailLegacyStorage;
+
+  /// No description provided for @permCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get permCamera;
+
+  /// No description provided for @permMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get permMicrophone;
+
+  /// No description provided for @permContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get permContacts;
+
+  /// No description provided for @permPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos & videos'**
+  String get permPhotos;
+
+  /// No description provided for @permLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get permLocation;
+
+  /// No description provided for @permStateAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permStateAllowed;
+
+  /// No description provided for @permStateAllowedPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed (precise)'**
+  String get permStateAllowedPrecise;
+
+  /// No description provided for @permStateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited'**
+  String get permStateLimited;
+
+  /// No description provided for @permStateLimitedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited (selected photos)'**
+  String get permStateLimitedPhotos;
+
+  /// No description provided for @permStateLimitedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited (approximate)'**
+  String get permStateLimitedLocation;
+
+  /// No description provided for @permStateNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed now'**
+  String get permStateNotAllowed;
+
+  /// No description provided for @permStateNotAllowedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested, currently denied or set to ask every time'**
+  String get permStateNotAllowedDetail;
+
+  /// No description provided for @permStateNotRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not requested'**
+  String get permStateNotRequested;
+
+  /// No description provided for @permStateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get permStateUnknown;
+
+  /// No description provided for @permStateUnknownDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission data could not be determined from PackageManager'**
+  String get permStateUnknownDetail;
+
+  /// No description provided for @firewallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall'**
+  String get firewallTitle;
+
+  /// No description provided for @firewallUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local firewall unavailable'**
+  String get firewallUnavailableTitle;
+
+  /// No description provided for @firewallUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app filtering with Android VpnService arrives in milestone 2. No VPN tunnel is created and no traffic is blocked in this build.'**
+  String get firewallUnavailableBody;
+
+  /// No description provided for @firewallDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Important limits'**
+  String get firewallDisclosureTitle;
+
+  /// No description provided for @firewallDisclosureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Even when the firewall is available, permitted apps can still send data to their destinations. Blocking a connection cannot undo data that was already shared.'**
+  String get firewallDisclosureBody;
+
+  /// No description provided for @firewallSampleRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned per-app policies (simulated)'**
+  String get firewallSampleRulesTitle;
+
+  /// No description provided for @firewallWifiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get firewallWifiLabel;
+
+  /// No description provided for @firewallMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get firewallMobileLabel;
+
+  /// No description provided for @firewallRuleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls are disabled until milestone 2.'**
+  String get firewallRuleHint;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTitle;
+
+  /// No description provided for @activityUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Live network logging and persistent history are not implemented yet. Entries below are synthetic examples showing how observed events, inferred risks, and monitoring gaps will be separated.'**
+  String get activityUnavailableNote;
+
+  /// No description provided for @activityFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get activityFilterAll;
+
+  /// No description provided for @activityFilterObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed'**
+  String get activityFilterObserved;
+
+  /// No description provided for @activityFilterInferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Inferred'**
+  String get activityFilterInferred;
+
+  /// No description provided for @activityFilterGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaps'**
+  String get activityFilterGaps;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & language'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English (US)'**
+  String get settingsLanguageEn;
+
+  /// No description provided for @settingsLanguagePtBr.
+  ///
+  /// In en, this message translates to:
+  /// **'Português (Brasil)'**
+  String get settingsLanguagePtBr;
+
+  /// No description provided for @settingsInMemoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme and language choices stay in memory only in milestone 1 and reset when the app restarts.'**
+  String get settingsInMemoryNote;
+
+  /// No description provided for @settingsHistorySection.
+  ///
+  /// In en, this message translates to:
+  /// **'History & data'**
+  String get settingsHistorySection;
+
+  /// No description provided for @settingsHistoryPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause event recording'**
+  String get settingsHistoryPause;
+
+  /// No description provided for @settingsHistoryExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic expiry'**
+  String get settingsHistoryExpiry;
+
+  /// No description provided for @settingsHistoryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete stored history'**
+  String get settingsHistoryDelete;
+
+  /// No description provided for @settingsHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No history is persisted in milestone 1.'**
+  String get settingsHistoryUnavailable;
+
+  /// No description provided for @settingsPrivacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & transparency'**
+  String get settingsPrivacySection;
+
+  /// No description provided for @settingsPrivacyStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy commitments'**
+  String get settingsPrivacyStatement;
+
+  /// No description provided for @settingsPrivacyStatementSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No backend, no telemetry, no INTERNET in release'**
+  String get settingsPrivacyStatementSub;
+
+  /// No description provided for @settingsOnboardingReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay introduction'**
+  String get settingsOnboardingReplay;
+
+  /// No description provided for @settingsOnboardingReplaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Zelomuro\'s goals and limits'**
+  String get settingsOnboardingReplaySub;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About Zelomuro'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAboutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, tagline, and open-source licenses'**
+  String get settingsAboutSub;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy commitments'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyBodyNoCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro has no backend, accounts, analytics, advertising SDKs, telemetry, remote crash reporting, or remote configuration.'**
+  String get privacyBodyNoCloud;
+
+  /// No description provided for @privacyBodyNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The inventory-only release build does not request the android.permission.INTERNET permission. All fonts and assets are bundled locally.'**
+  String get privacyBodyNoNetwork;
+
+  /// No description provided for @privacyBodyInMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'In milestone 1, the app inventory, icon cache, theme, and language live strictly in memory. Android backups and device transfers are disabled.'**
+  String get privacyBodyInMemory;
+
+  /// No description provided for @privacyBodyLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'This app cannot observe sensor usage inside other apps, inspect encrypted traffic, or guarantee spyware detection.'**
+  String get privacyBodyLimits;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'An on-device Android privacy guardian designed to help you see what installed apps can access, understand limits honestly, and stay in control of your data.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutReferenceSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference website (not contacted automatically): zelomuro.prinako.online'**
+  String get aboutReferenceSite;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source & font licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutLicenseStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Project license: undecided (bundled fonts are SIL OFL 1.1).'**
+  String get aboutLicenseStatus;
+
+  /// No description provided for @simAttnSocialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Luminary Social (example)'**
+  String get simAttnSocialTitle;
+
+  /// No description provided for @simAttnSocialDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'14 background upload bursts while screen was off. Microphone permission is granted (actual use is not observable by apps).'**
+  String get simAttnSocialDetail;
+
+  /// No description provided for @simAttnShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QuickCart (example)'**
+  String get simAttnShopTitle;
+
+  /// No description provided for @simAttnShopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacted 6 known tracker domains in 24h; 412 requests blocked by local rules.'**
+  String get simAttnShopDetail;
+
+  /// No description provided for @simEventTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked metrics.adpulse.example'**
+  String get simEventTrackerTitle;
+
+  /// No description provided for @simEventTrackerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'QuickCart (example) · 2m ago'**
+  String get simEventTrackerSub;
+
+  /// No description provided for @simEventSpikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background upload spike (18.4 MB)'**
+  String get simEventSpikeTitle;
+
+  /// No description provided for @simEventSpikeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'DocuScan (example) · 19m ago'**
+  String get simEventSpikeSub;
+
+  /// No description provided for @simEventSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System-protected app excluded'**
+  String get simEventSystemTitle;
+
+  /// No description provided for @simEventSystemSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Android OS · 1h ago'**
+  String get simEventSystemSub;
+
+  /// No description provided for @simEventGapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring paused while tunnel was stopped'**
+  String get simEventGapTitle;
+
+  /// No description provided for @simEventGapSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No events recorded between 11:20 and 11:45'**
+  String get simEventGapSub;
+
+  /// No description provided for @simEventPermTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location grant changed between scans'**
+  String get simEventPermTitle;
+
+  /// No description provided for @simEventPermSub.
+  ///
+  /// In en, this message translates to:
+  /// **'VeloMap (example) · 3h ago'**
+  String get simEventPermSub;
+
+  /// No description provided for @simEventAllowedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed api.weather.example (HTTPS)'**
+  String get simEventAllowedTitle;
+
+  /// No description provided for @simEventAllowedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyBrief (example) · 4h ago'**
+  String get simEventAllowedSub;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'pt':
+      return AppLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

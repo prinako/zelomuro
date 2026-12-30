@@ -1,0 +1,47 @@
+# Architecture & Design Decisions (ADR Log)
+
+## ADR-001: Flutter 3.50.4 via FVM with `material_ui`
+- **Decision**: Pin Flutter `3.50.4` (Dart `3.14.4`, latest cached stable) in `.fvmrc` and keep the template's `material_ui` package (`^1.1.0`, resolved `1.14.0`).
+- **Context**: Flutter 3.50.4 ships `package:material_ui/material_ui.dart` by default and `gen-l10n` emits imports referencing it.
+- **Consequence**: `l10n.yaml` omits the deprecated `synthetic-package` flag; localization output lives in `lib/l10n/`.
+
+## ADR-002: Dashboard Baseline — Stitch Concept 1 ("Sentinel Shield")
+- **Decision**: Use Stitch Concept 1 ("Sentinel Shield") from project `13215457562896242928` as the Dashboard layout baseline; rename "Aegis On-Device" to **Zelomuro** everywhere. Leave the Stitch project untouched.
+- **Context**: Concept 1 best separates Observed, Inferred risk, and OS limit findings. Concept 2's "0 remote calls" claim was not copied because metadata cannot prove that for an unimplemented firewall.
+- **Consequence**: Apps, Firewall, Activity, and Settings screens are derived from the Stitch component sheets and `DESIGN.md`.
+
+## ADR-003: Truthful Protection State & `Simulated<T>` Wrapper
+- **Decision**: Display "Protection unavailable — firewall arrives in milestone 2" with a disabled button and neutral styling (never emerald/"Active"). Wrap all synthetic data in `Simulated<T>` and show `SimulatedBanner` on Dashboard, Firewall, and Activity. Use the real inventory count for *Monitored apps*.
+- **Context**: `AGENTS.md` forbids simulated security claims.
+
+## ADR-004: Contrast-Safe Light Theme Primary & Emerald
+- **Decision**: Keep dark-theme `#3B82F6` (primary) and `#10B981` (protected) on `#0B1120`; use Stitch `DESIGN.md`'s light-theme `#005AC2` (primary) and `#006C49` (protected) on `#F8FAFC`/`#FFFFFF`.
+- **Context**: `#3B82F6` on white is ~3.7:1, below WCAG AA for normal text.
+
+## ADR-005: `minSdk = 26` and Adaptive Vector Icon Only
+- **Decision**: Set `minSdk = 26` (Android 8.0), replace template PNG mipmaps with an adaptive vector shield-and-wall icon (`ic_launcher_foreground.xml` + `ic_launcher_monochrome.xml` on `#0B1120`), and configure Android 12+ splash styles in `values-v31` / `values-night-v31`.
+
+## ADR-006: Bundled OFL Fonts (No `google_fonts`)
+- **Decision**: Bundle `Metrophobic-Regular.ttf`, `Geist-Variable.ttf`, and `GeistMono-Variable.ttf` locally with their `OFL.txt` files registered in `LicenseRegistry`.
+- **Context**: `google_fonts` fetches fonts over the network at runtime, violating the no-outbound-request rule.
+
+## ADR-007: Minimal Dependencies & Pigeon 32
+- **Decision**: Runtime deps limited to `flutter_riverpod`, `intl`, `flutter_localizations`, and `material_ui`. Dev deps limited to `pigeon`, `flutter_lints`, `integration_test`, and `flutter_test`. No `go_router` (using `NavigationBar` + `IndexedStack`).
+
+## ADR-008: Package Visibility via `<queries>` (No `QUERY_ALL_PACKAGES`)
+- **Decision**: Declare `<intent>` queries for `MAIN`/`LAUNCHER` apps (plus Flutter's `PROCESS_TEXT`). Display a coverage notice noting that Android visibility rules may hide other apps.
+
+## ADR-009: Privacy Dashboard Guidance (No Private/System Intent)
+- **Decision**: `openPrivacySettings()` launches `Settings.ACTION_PRIVACY_SETTINGS` with fallback to `Settings.ACTION_SETTINGS`. Do **not** use `ACTION_VIEW_PERMISSION_USAGE` (which requires the system permission `START_VIEW_PERMISSION_USAGE`). Provide plain-language navigation steps to Privacy Dashboard.
+
+## ADR-010: Onboarding on Every Cold Start (In-Memory Milestone)
+- **Decision**: Show a skippable 3-page onboarding on cold start, also replayable from Settings.
+- **Context**: Milestone 1 intentionally avoids persisting any preferences to disk (including a "seen onboarding" flag).
+
+## ADR-011: Local `git init` Only; License Undecided
+- **Decision**: Initialize a local Git repository with no remote and no push. Do not add a root `LICENSE` file while the owner's license choice remains undecided; include only the font OFL license texts.
+
+## ADR-012: Release Registrant Workaround for `integration_test` (Flutter 3.50.4)
+- **Decision**: Strip `dev.flutter.plugins.integration_test.IntegrationTestPlugin` from a release-only copy of `GeneratedPluginRegistrant.java` during `compileReleaseJavaWithJavac` in `app/android/app/build.gradle.kts`.
+- **Context**: In Flutter 3.50.4, `flutter_tools` writes `dev_dependency` plugins (`integration_test`) into `src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java`, while `PluginHandler.kt` intentionally omits `dev_dependency` plugins from the `release` classpath, breaking `assembleRelease`.
+- **Consequence**: Debug, profile, and `integration_test` builds remain untouched; release builds exclude `integration_test` while preserving any future runtime plugins. Re-check and remove this workaround once Flutter fixes registrant generation upstream.

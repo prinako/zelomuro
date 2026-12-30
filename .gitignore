@@ -1,0 +1,14 @@
+# FVM Version Cache
+.fvm/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+
+# Temporary / local
+*.log
+*.tmp
+app/android/build/
