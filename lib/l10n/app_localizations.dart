@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody2.
   ///
   /// In en, this message translates to:
-  /// **'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Rules and optional flow logs stay in memory only.'**
+  /// **'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Policies and optional history stay in a local encrypted vault; the optional flow log stays in memory only.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingTitle3.
@@ -1567,7 +1567,7 @@ abstract class AppLocalizations {
   /// No description provided for @m3TrackerToggleSub.
   ///
   /// In en, this message translates to:
-  /// **'Applies to unencrypted DNS queries while the local VPN is active.'**
+  /// **'Applies only to unencrypted UDP/53 DNS queries while the local VPN is active. Cannot inspect Private DNS (DoT), DoH, TCP DNS, direct IPs, or encrypted HTTPS/TLS traffic.'**
   String get m3TrackerToggleSub;
 
   /// No description provided for @m3AlertsTitle.
@@ -1651,19 +1651,19 @@ abstract class AppLocalizations {
   /// No description provided for @m3PauseHistorySub.
   ///
   /// In en, this message translates to:
-  /// **'Stops recording new inventory changes while paused (in memory only).'**
+  /// **'Stops recording new inventory changes while paused.'**
   String get m3PauseHistorySub;
 
   /// No description provided for @m3ClearHistory.
   ///
   /// In en, this message translates to:
-  /// **'Clear in-memory history'**
+  /// **'Clear history'**
   String get m3ClearHistory;
 
   /// No description provided for @m3ClearHistoryDone.
   ///
   /// In en, this message translates to:
-  /// **'In-memory history cleared.'**
+  /// **'History cleared.'**
   String get m3ClearHistoryDone;
 
   /// No description provided for @m3HistoryEmpty.
@@ -1939,8 +1939,68 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBodyInMemoryM4.
   ///
   /// In en, this message translates to:
-  /// **'Preferences, firewall settings, and optional history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. Backups, device transfers, and lock-screen previews are disabled.'**
+  /// **'Preferences, firewall policies, custom rules, and inventory history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. The optional 500-entry metadata flow log stays in memory only. Backups, device transfers, and lock-screen previews are disabled.'**
   String get privacyBodyInMemoryM4;
+
+  /// No description provided for @fwRulesPersistedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules are saved in Zelomuro\'s local AES-256-GCM encrypted vault, preserved across app updates, restarts, and reboots, and cleared if an app is uninstalled or reinstalled with a new UID or install timestamp.'**
+  String get fwRulesPersistedNote;
+
+  /// No description provided for @fwUnsupportedApiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app blocking unavailable on this Android version'**
+  String get fwUnsupportedApiTitle;
+
+  /// No description provided for @fwUnsupportedApiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android 8–9 (API < 29) does not provide per-app connection attribution (getConnectionOwnerUid). Per-app switches are disabled on this device. Unencrypted UDP/53 tracker blocking remains available while the local VPN is active.'**
+  String get fwUnsupportedApiBody;
+
+  /// No description provided for @fwUnidentifiedTrafficNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 packet could not be attributed to an app} other{{count} packets could not be attributed to an app}} (allowed by default; Zelomuro never guesses an app from an IP address).'**
+  String fwUnidentifiedTrafficNotice(int count);
+
+  /// No description provided for @trafficStatsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {bytes}'**
+  String trafficStatsReceived(String bytes);
+
+  /// No description provided for @trafficStatsForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded {bytes}'**
+  String trafficStatsForwarded(String bytes);
+
+  /// No description provided for @trafficStatsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked {bytes}'**
+  String trafficStatsBlocked(String bytes);
+
+  /// No description provided for @trafficStatsAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempted {bytes}'**
+  String trafficStatsAttempted(String bytes);
+
+  /// No description provided for @trafficFlowBlockedBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes} attempted (blocked)'**
+  String trafficFlowBlockedBytes(String bytes);
+
+  /// No description provided for @trafficFlowForwardedBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes} forwarded'**
+  String trafficFlowForwardedBytes(String bytes);
 }
 
 class _AppLocalizationsDelegate

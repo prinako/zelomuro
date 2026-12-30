@@ -24,9 +24,11 @@ Confirm:
 ## 3. Physical-device & independent network verification
 - [ ] **Inventory offline check**: Install release APK in airplane mode; verify installed apps list, permission review, coverage notice, and settings refresh on return from Android Settings.
 - [ ] **Firewall controlled test app**: Use a controlled test app + endpoint:
-  - Allowed app reaches intended destination over IPv4, IPv6, TCP, and UDP.
-  - Blocked app receives TCP `RST` / dropped UDP and does not reach the endpoint.
-  - Cleartext DNS query for `tracker.example` receives DNS `REFUSED` (`RCODE=5`) and generates an explainable alert with working **Allow domain** undo.
+  - Allowed app reaches intended destination over IPv4, IPv6, TCP (including multi-segment uploads verifying `OP_WRITE` backpressure), and UDP (including EDNS0 DNS responses).
+  - Blocked app receives TCP `RST` / dropped UDP and does not reach the endpoint; verify Received / Forwarded / Blocked / Attempted counters match.
+  - Cleartext UDP/53 DNS query for `tracker.example` receives DNS `REFUSED` (`RCODE=5`) and generates an explainable alert with working **Allow domain** undo.
+- [ ] **Policy persistence across updates, restarts & reboot**: Block a test app, update it in place (`EXTRA_REPLACING == true`) and confirm rule persists; kill/restart Zelomuro and reboot device (with Always-On VPN if enabled) and confirm rule persists; uninstall & reinstall and confirm rule clears.
+- [ ] **Unsupported API < 29 check**: Test on Android 8–9 (API 26–28) emulator/device and confirm per-app switches are disabled with the OS-limit notice.
 - [ ] **VPN revocation & network transitions**: Start a second VPN to confirm immediate transition to *VPN permission revoked* and a monitoring gap entry; test Wi-Fi ↔ cellular handoffs and system DNS changes.
 - [ ] **Encrypted vault & privacy**: Verify preferences/onboarding survive cold restart; enable **Hide in Recents (`FLAG_SECURE`)** and confirm Recents thumbnail & screenshots are blocked; run **Delete all stored data** and verify clean reset.
 - [ ] **Corrupted rule import**: Attempt to import a tampered JSON file and confirm *Signature verification failed* while existing rules remain active.

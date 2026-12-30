@@ -115,7 +115,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingBody2 =>
-      'Sem conta, sem nuvem, sem telemetria e sem DNS de terceiros. Quando ativado, o Android VpnService local filtra o tráfego somente neste dispositivo. Regras e registros opcionais ficam apenas na memória.';
+      'Sem conta, sem nuvem, sem telemetria e sem DNS de terceiros. Quando ativado, o Android VpnService local filtra o tráfego somente neste dispositivo. Políticas e histórico opcional ficam em cofre criptografado local; o registro opcional de fluxos fica apenas na memória.';
 
   @override
   String get onboardingTitle3 => 'Transparência sobre limites';
@@ -852,7 +852,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get m3TrackerToggleSub =>
-      'Aplica-se a consultas DNS não criptografadas com a VPN local ativa.';
+      'Aplica-se somente a consultas DNS UDP/53 não criptografadas com a VPN local ativa. Não inspeciona DNS Privado (DoT), DoH, DNS TCP, IPs diretos nem tráfego HTTPS/TLS criptografado.';
 
   @override
   String get m3AlertsTitle => 'Alertas explicáveis';
@@ -900,13 +900,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get m3PauseHistorySub =>
-      'Interrompe o registro de novas mudanças de inventário (apenas na memória).';
+      'Interrompe o registro de novas mudanças de inventário enquanto pausado.';
 
   @override
-  String get m3ClearHistory => 'Limpar histórico da memória';
+  String get m3ClearHistory => 'Limpar histórico';
 
   @override
-  String get m3ClearHistoryDone => 'Histórico em memória limpo.';
+  String get m3ClearHistoryDone => 'Histórico limpo.';
 
   @override
   String get m3HistoryEmpty => 'Nenhum evento registrado ainda.';
@@ -1068,5 +1068,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyBodyInMemoryM4 =>
-      'Preferências, ajustes do firewall e histórico opcional ficam em um cofre AES-256-GCM cuja chave aleatória é protegida pelo Android Keystore. Backups, transferências e prévias na tela de bloqueio estão desativados.';
+      'Preferências, políticas do firewall, regras importadas e histórico de inventário ficam em um cofre AES-256-GCM cuja chave aleatória é protegida pelo Android Keystore. O registro opcional de metadados (máx. 500 entradas) fica apenas na memória. Backups, transferências e prévias na tela de bloqueio estão desativados.';
+
+  @override
+  String get fwRulesPersistedNote =>
+      'As regras ficam salvas no cofre local criptografado AES-256-GCM do Zelomuro, são preservadas em atualizações, reinícios do app e do dispositivo, e são limpas se um app for desinstalado ou reinstalado com novo UID ou data de instalação.';
+
+  @override
+  String get fwUnsupportedApiTitle =>
+      'Bloqueio por app indisponível nesta versão do Android';
+
+  @override
+  String get fwUnsupportedApiBody =>
+      'O Android 8–9 (API < 29) não fornece atribuição de conexão por app (getConnectionOwnerUid). Os controles por app ficam desativados neste dispositivo. O bloqueio de rastreadores em DNS UDP/53 não criptografado continua disponível com a VPN local ativa.';
+
+  @override
+  String fwUnidentifiedTrafficNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pacotes não puderam ser atribuídos a um app',
+      one: '1 pacote não pôde ser atribuído a um app',
+    );
+    return '$_temp0 (permitido por padrão; o Zelomuro nunca adivinha um app a partir do IP).';
+  }
+
+  @override
+  String trafficStatsReceived(String bytes) {
+    return 'Recebido $bytes';
+  }
+
+  @override
+  String trafficStatsForwarded(String bytes) {
+    return 'Encaminhado $bytes';
+  }
+
+  @override
+  String trafficStatsBlocked(String bytes) {
+    return 'Bloqueado $bytes';
+  }
+
+  @override
+  String trafficStatsAttempted(String bytes) {
+    return 'Tentado $bytes';
+  }
+
+  @override
+  String trafficFlowBlockedBytes(String bytes) {
+    return '$bytes tentado (bloqueado)';
+  }
+
+  @override
+  String trafficFlowForwardedBytes(String bytes) {
+    return '$bytes encaminhado';
+  }
 }

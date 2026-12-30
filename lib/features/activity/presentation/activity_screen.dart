@@ -99,7 +99,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     runSpacing: ZelomuroSpacing.xs,
                     children: [
                       TextButton.icon(
-                        onPressed: fwVm.refreshFlows,
+                        onPressed: () {
+                          histVm.pruneNow();
+                          fwVm.refreshFlows();
+                        },
                         icon: const Icon(Icons.refresh, size: 18),
                         label: Text(l10n.actionRefresh),
                       ),
@@ -317,7 +320,7 @@ class _FlowCard extends StatelessWidget {
           ),
           const SizedBox(height: ZelomuroSpacing.xs),
           Text(
-            '$reasonText · ${formatByteCount(flow.bytesOut)} ↑',
+            '$reasonText · ${isBlocked ? l10n.trafficFlowBlockedBytes(formatByteCount(flow.bytesOut)) : l10n.trafficFlowForwardedBytes(formatByteCount(flow.bytesOut))}',
             style: textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),

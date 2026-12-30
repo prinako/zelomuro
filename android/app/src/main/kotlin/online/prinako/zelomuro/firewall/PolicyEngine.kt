@@ -30,8 +30,10 @@ class PolicyEngine {
     private val rules = ConcurrentHashMap<String, BoundRule>()
     private val bytesInCounter = AtomicLong(0L)
     private val bytesOutCounter = AtomicLong(0L)
+    private val bytesBlockedCounter = AtomicLong(0L)
     private val blockedCounter = AtomicLong(0L)
     private val allowedCounter = AtomicLong(0L)
+    private val unidentifiedCounter = AtomicLong(0L)
 
     fun setRule(
         packageName: String,
@@ -54,11 +56,43 @@ class PolicyEngine {
     fun getRules(): List<BoundRule> = rules.values.toList()
 
     /**
-     * Removes any rule bound to [packageName] when it is removed or replaced,
-     * avoiding carrying deny rules across unrelated reinstalls or UID reuse.
+     * Replaces all stored rules atomically with [newRules] (typically hydrated from vault).
      */
-    fun onPackageChanged(packageName: String) {
-        rules.remove(packageName)
+    fun replaceAllRules(newRules: List<BoundRule>) {
+        rules.clear()
+        for (rule in newRules) {
+            if (rule.action == DecisionAction.BLOCK) {
+                rules[rule.packageName] = rule
+            }
+        }
+    }
+
+    /**
+     * Removes any rule bound to [packageName] when it is uninstalled (not replaced).
+     * Returns true if a rule was removed.
+     */
+    fun onPackageUninstalled(packageName: String): Boolean {
+        return rules.remove(packageName) != null
+    }
+
+    /**
+     * Re-validates an existing rule after a package update or replacement.
+     *
+     * Preserves user-defined rules across legitimate app updates where UID and
+     * [firstInstallTime] remain unchanged; removes the rule only if the binding
+     * changed (indicating reinstall or UID reuse). Returns true if a rule was removed.
+     */
+    fun onPackageUpdated(
+        packageName: String,
+        uid: Int?,
+        firstInstallTime: Long?,
+    ): Boolean {
+        val rule = rules[packageName] ?: return false
+        if (!isBindingValid(rule, uid, firstInstallTime)) {
+            rules.remove(packageName)
+            return true
+        }
+        return false
     }
 
     fun evaluate(
@@ -111,35 +145,42 @@ class PolicyEngine {
         return true
     }
 
-    fun recordAllowed(bytesOut: Long) {
+    fun recordAllowed(bytesOut: Long, unidentified: Boolean = false) {
         allowedCounter.incrementAndGet()
         if (bytesOut > 0) bytesOutCounter.addAndGet(bytesOut)
+        if (unidentified) unidentifiedCounter.incrementAndGet()
     }
 
-    fun recordBlocked(bytesOut: Long) {
+    fun recordBlocked(bytesBlocked: Long, unidentified: Boolean = false) {
         blockedCounter.incrementAndGet()
-        if (bytesOut > 0) bytesOutCounter.addAndGet(bytesOut)
+        if (bytesBlocked > 0) bytesBlockedCounter.addAndGet(bytesBlocked)
+        if (unidentified) unidentifiedCounter.incrementAndGet()
     }
 
     fun recordBytesIn(bytes: Long) {
         if (bytes > 0) bytesInCounter.addAndGet(bytes)
     }
 
-    fun recordBytesOut(bytes: Long) {
-        if (bytes > 0) bytesOutCounter.addAndGet(bytes)
-    }
-
     fun resetCounters() {
         bytesInCounter.set(0L)
         bytesOutCounter.set(0L)
+        bytesBlockedCounter.set(0L)
         blockedCounter.set(0L)
         allowedCounter.set(0L)
+        unidentifiedCounter.set(0L)
+    }
+
+    fun clearAll() {
+        rules.clear()
+        resetCounters()
     }
 
     val bytesIn: Long get() = bytesInCounter.get()
     val bytesOut: Long get() = bytesOutCounter.get()
+    val bytesBlocked: Long get() = bytesBlockedCounter.get()
     val blockedCount: Long get() = blockedCounter.get()
     val allowedCount: Long get() = allowedCounter.get()
+    val unidentifiedCount: Long get() = unidentifiedCounter.get()
 
     enum class AttributionKind {
         APP,

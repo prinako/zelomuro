@@ -128,8 +128,11 @@ class FirewallStatusSnapshot {
     required this.activeNetwork,
     required this.bytesIn,
     required this.bytesOut,
+    required this.bytesBlocked,
     required this.blockedCount,
     required this.allowedCount,
+    required this.unidentifiedCount,
+    required this.perAppAttributionSupported,
     required this.loggingEnabled,
     this.statusMessage,
   });
@@ -144,9 +147,15 @@ class FirewallStatusSnapshot {
 
   int bytesOut;
 
+  int bytesBlocked;
+
   int blockedCount;
 
   int allowedCount;
+
+  int unidentifiedCount;
+
+  bool perAppAttributionSupported;
 
   bool loggingEnabled;
 
@@ -159,8 +168,11 @@ class FirewallStatusSnapshot {
       activeNetwork,
       bytesIn,
       bytesOut,
+      bytesBlocked,
       blockedCount,
       allowedCount,
+      unidentifiedCount,
+      perAppAttributionSupported,
       loggingEnabled,
       statusMessage,
     ];
@@ -178,10 +190,13 @@ class FirewallStatusSnapshot {
       activeNetwork: result[2]! as NetworkTransport,
       bytesIn: result[3]! as int,
       bytesOut: result[4]! as int,
-      blockedCount: result[5]! as int,
-      allowedCount: result[6]! as int,
-      loggingEnabled: result[7]! as bool,
-      statusMessage: result[8] as String?,
+      bytesBlocked: result[5]! as int,
+      blockedCount: result[6]! as int,
+      allowedCount: result[7]! as int,
+      unidentifiedCount: result[8]! as int,
+      perAppAttributionSupported: result[9]! as bool,
+      loggingEnabled: result[10]! as bool,
+      statusMessage: result[11] as String?,
     );
   }
 
@@ -199,8 +214,14 @@ class FirewallStatusSnapshot {
         _deepEquals(activeNetwork, other.activeNetwork) &&
         _deepEquals(bytesIn, other.bytesIn) &&
         _deepEquals(bytesOut, other.bytesOut) &&
+        _deepEquals(bytesBlocked, other.bytesBlocked) &&
         _deepEquals(blockedCount, other.blockedCount) &&
         _deepEquals(allowedCount, other.allowedCount) &&
+        _deepEquals(unidentifiedCount, other.unidentifiedCount) &&
+        _deepEquals(
+          perAppAttributionSupported,
+          other.perAppAttributionSupported,
+        ) &&
         _deepEquals(loggingEnabled, other.loggingEnabled) &&
         _deepEquals(statusMessage, other.statusMessage);
   }
@@ -211,7 +232,7 @@ class FirewallStatusSnapshot {
 
   @override
   String toString() {
-    return 'FirewallStatusSnapshot(state: $state, activeSinceMs: $activeSinceMs, activeNetwork: $activeNetwork, bytesIn: $bytesIn, bytesOut: $bytesOut, blockedCount: $blockedCount, allowedCount: $allowedCount, loggingEnabled: $loggingEnabled, statusMessage: $statusMessage)';
+    return 'FirewallStatusSnapshot(state: $state, activeSinceMs: $activeSinceMs, activeNetwork: $activeNetwork, bytesIn: $bytesIn, bytesOut: $bytesOut, bytesBlocked: $bytesBlocked, blockedCount: $blockedCount, allowedCount: $allowedCount, unidentifiedCount: $unidentifiedCount, perAppAttributionSupported: $perAppAttributionSupported, loggingEnabled: $loggingEnabled, statusMessage: $statusMessage)';
   }
 }
 

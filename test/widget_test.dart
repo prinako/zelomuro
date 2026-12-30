@@ -156,8 +156,11 @@ void main() {
         activeNetwork: NetworkTransport.none,
         bytesIn: 0,
         bytesOut: 0,
+        bytesBlocked: 0,
         blockedCount: 0,
         allowedCount: 0,
+        unidentifiedCount: 0,
+        perAppAttributionSupported: true,
         loggingEnabled: false,
       ),
     );
@@ -263,6 +266,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(st.wipeCalls, 1);
   });
+
+  testWidgets(
+    'shows unsupported API notice, disables per-app switches, and distinguishes traffic stats',
+    (tester) async {
+      final fw = FakeFirewallDataSource(
+        initialStatus: FirewallStatusSnapshot(
+          state: VpnTunnelState.active,
+          activeSinceMs: 1_700_000_000_000,
+          activeNetwork: NetworkTransport.wifi,
+          bytesIn: 2048,
+          bytesOut: 1024,
+          bytesBlocked: 512,
+          blockedCount: 2,
+          allowedCount: 4,
+          unidentifiedCount: 3,
+          perAppAttributionSupported: false,
+          loggingEnabled: false,
+        ),
+      );
+      await tester.pumpWidget(_buildTestApp(firewallDataSource: fw));
+      await tester.pumpAndSettle();
+
+      final dashScroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('dashboard_traffic_tile')),
+        200,
+        scrollable: dashScroll,
+      );
+      expect(find.text('Received 2.0 KB'), findsOneWidget);
+      expect(find.textContaining('Forwarded 1.0 KB'), findsOneWidget);
+      expect(find.textContaining('Blocked 512 B'), findsOneWidget);
+      expect(find.textContaining('Attempted 1.5 KB'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('dashboard_unsupported_api_notice')),
+        200,
+        scrollable: dashScroll,
+      );
+      expect(
+        find.byKey(const Key('dashboard_unsupported_api_notice')),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('dashboard_unidentified_notice')),
+        200,
+        scrollable: dashScroll,
+      );
+      expect(
+        find.byKey(const Key('dashboard_unidentified_notice')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Firewall'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('firewall_unsupported_api_notice')),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Alpha Notes'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(FirewallScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final appSwitch = tester.widget<Switch>(
+        find
+            .descendant(
+              of: find.byType(FirewallScreen),
+              matching: find.byType(Switch),
+            )
+            .last,
+      );
+      expect(appSwitch.onChanged, isNull);
+    },
+  );
 
   for (final locale in [const Locale('en'), const Locale('pt', 'BR')]) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {

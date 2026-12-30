@@ -15,8 +15,11 @@ class FirewallStatus {
     this.activeNetwork = TransportKind.none,
     this.bytesIn = 0,
     this.bytesOut = 0,
+    this.bytesBlocked = 0,
     this.blockedCount = 0,
     this.allowedCount = 0,
+    this.unidentifiedCount = 0,
+    this.perAppAttributionSupported = true,
     this.loggingEnabled = false,
     this.statusMessage,
   });
@@ -26,12 +29,17 @@ class FirewallStatus {
   final TransportKind activeNetwork;
   final int bytesIn;
   final int bytesOut;
+  final int bytesBlocked;
   final int blockedCount;
   final int allowedCount;
+  final int unidentifiedCount;
+  final bool perAppAttributionSupported;
   final bool loggingEnabled;
   final String? statusMessage;
 
   bool get isActive => state == FirewallTunnelState.active;
+
+  int get bytesAttemptedOut => bytesOut + bytesBlocked;
 
   FirewallStatus copyWith({
     FirewallTunnelState? state,
@@ -39,8 +47,11 @@ class FirewallStatus {
     TransportKind? activeNetwork,
     int? bytesIn,
     int? bytesOut,
+    int? bytesBlocked,
     int? blockedCount,
     int? allowedCount,
+    int? unidentifiedCount,
+    bool? perAppAttributionSupported,
     bool? loggingEnabled,
     String? statusMessage,
   }) {
@@ -50,8 +61,12 @@ class FirewallStatus {
       activeNetwork: activeNetwork ?? this.activeNetwork,
       bytesIn: bytesIn ?? this.bytesIn,
       bytesOut: bytesOut ?? this.bytesOut,
+      bytesBlocked: bytesBlocked ?? this.bytesBlocked,
       blockedCount: blockedCount ?? this.blockedCount,
       allowedCount: allowedCount ?? this.allowedCount,
+      unidentifiedCount: unidentifiedCount ?? this.unidentifiedCount,
+      perAppAttributionSupported:
+          perAppAttributionSupported ?? this.perAppAttributionSupported,
       loggingEnabled: loggingEnabled ?? this.loggingEnabled,
       statusMessage: statusMessage ?? this.statusMessage,
     );

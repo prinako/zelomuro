@@ -324,9 +324,9 @@ class SettingsScreen extends ConsumerWidget {
                       return;
                     }
                     await storageVm.wipeAllData();
-                    histVm.clearHistory();
-                    await fwVm.clearAlerts();
-                    await fwVm.clearFlows();
+                    histVm.resetAfterWipe();
+                    await fwVm.reloadFromHost();
+                    prefsVm.resetLocal();
                     if (!context.mounted) {
                       return;
                     }

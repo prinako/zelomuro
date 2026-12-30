@@ -7,6 +7,7 @@ import '../../apps/presentation/apps_screen.dart';
 import '../../apps/presentation/apps_view_model.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../firewall/presentation/firewall_screen.dart';
+import '../../history/presentation/history_view_model.dart';
 import '../../settings/presentation/settings_screen.dart';
 import 'shell_view_model.dart';
 
@@ -29,6 +30,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       onResume: () {
         // Fire-and-forget refresh only if user returned from Android Settings.
         ref.read(appsViewModelProvider.notifier).onAppResumed();
+        // Enforce history retention expiry after inactivity.
+        ref.read(historyViewModelProvider.notifier).pruneNow();
       },
     );
   }

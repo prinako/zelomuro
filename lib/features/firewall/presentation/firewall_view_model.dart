@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../storage/presentation/storage_view_model.dart';
 import '../data/firewall_platform_data_source.dart';
 import '../data/firewall_repository_impl.dart';
 import '../domain/entities/firewall_models.dart';
@@ -127,6 +128,7 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
       }
       state = AsyncData(current.copyWith(rules: updated));
     }
+    await ref.read(storageViewModelProvider.notifier).refreshStatus();
   }
 
   Future<void> setTrackerBlockingEnabled(bool enabled) async {
@@ -137,18 +139,21 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
     if (current != null) {
       state = AsyncData(current.copyWith(trackerStatus: trackerStatus));
     }
+    await ref.read(storageViewModelProvider.notifier).refreshStatus();
   }
 
   Future<void> allowDomain(String domain) async {
     final repo = ref.read(firewallRepositoryProvider);
     await repo.allowDomain(domain);
     await refreshTelemetry();
+    await ref.read(storageViewModelProvider.notifier).refreshStatus();
   }
 
   Future<void> removeDomainOverride(String domain) async {
     final repo = ref.read(firewallRepositoryProvider);
     await repo.removeDomainOverride(domain);
     await refreshTelemetry();
+    await ref.read(storageViewModelProvider.notifier).refreshStatus();
   }
 
   Future<void> clearAlerts() async {
@@ -174,6 +179,32 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
         ),
       );
     }
+    await ref.read(storageViewModelProvider.notifier).refreshStatus();
+  }
+
+  Future<void> reloadFromHost() async {
+    final repo = ref.read(firewallRepositoryProvider);
+    final status = await repo.getStatus();
+    final rules = await repo.getRules();
+    final trackerStatus = await repo.getTrackerStatus();
+    final alerts = await repo.getTrackerAlerts();
+    final gaps = await repo.getMonitoringGaps();
+    final flows = status.loggingEnabled
+        ? await repo.getRecentFlows()
+        : const <TrafficFlow>[];
+    final current = state.asData?.value;
+    state = AsyncData(
+      FirewallViewState(
+        status: status,
+        rules: rules,
+        flows: flows,
+        trackerStatus: trackerStatus,
+        alerts: alerts,
+        gaps: gaps,
+        searchQuery: current?.searchQuery ?? '',
+        showSystemApps: current?.showSystemApps ?? false,
+      ),
+    );
   }
 
   Future<void> refreshFlows() async {

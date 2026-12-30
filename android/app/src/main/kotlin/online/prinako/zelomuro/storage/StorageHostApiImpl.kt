@@ -4,25 +4,22 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
-import java.io.File
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import online.prinako.zelomuro.BuildConfig
-import online.prinako.zelomuro.R
 import online.prinako.zelomuro.firewall.FirewallController
 
 /**
- * Pigeon [StorageHostApi] implementation backed by [EncryptedVault] (Android Keystore
- * wrapped AES-256-GCM) and [RuleImportVerifier] (offline ECDSA P-256).
+ * Pigeon [StorageHostApi] implementation backed by the shared [VaultStore]
+ * (Android Keystore wrapped AES-256-GCM) and [RuleImportVerifier]
+ * (offline ECDSA P-256).
  */
 class StorageHostApiImpl(
     private val activity: Activity,
 ) : StorageHostApi {
 
-    private val vaultDir = File(activity.filesDir, "zelomuro_vault")
-    private val keyProvider = AndroidKeystoreKeyProvider(File(vaultDir, "zelomuro_dek.bin"))
-    private val vault = EncryptedVault(vaultDir, keyProvider)
+    private val vault = VaultStore.get(activity)
     private val verifier = RuleImportVerifier(
         trustedPublicKeySpkiBase64 = BuildConfig.RULE_TRUST_ANCHOR_SPKI.ifBlank {
             RuleImportVerifier.DEFAULT_TRUSTED_PUBKEY_BASE64
@@ -31,14 +28,8 @@ class StorageHostApiImpl(
 
     private var pendingImportContinuation: Continuation<RuleImportResult>? = null
 
-    @Volatile
-    private var activeRuleListId: String = BUNDLED_LIST_ID
-
-    @Volatile
-    private var usingImportedRules: Boolean = false
-
     init {
-        restoreImportedRulesIfValid()
+        FirewallController.hydrateFromVault(activity)
     }
 
     override fun getVaultStatus(): VaultStatus {
@@ -46,8 +37,8 @@ class StorageHostApiImpl(
             encryptionActive = true,
             storageBytes = vault.totalStorageBytes(),
             health = vault.health(),
-            activeRuleListId = activeRuleListId,
-            usingImportedRules = usingImportedRules,
+            activeRuleListId = FirewallController.activeRuleListId,
+            usingImportedRules = FirewallController.usingImportedRules,
         )
     }
 
@@ -79,10 +70,7 @@ class StorageHostApiImpl(
 
     override fun wipeAllData() {
         vault.wipeAll()
-        FirewallController.flowBuffer.clear()
-        FirewallController.trackerMatcher.clearAlerts()
-        FirewallController.gapTracker.clear()
-        reloadBundledRules()
+        FirewallController.resetAllState(activity)
     }
 
     override suspend fun importSignedRuleFile(): RuleImportResult {
@@ -204,47 +192,28 @@ class StorageHostApiImpl(
         }
 
         vault.writeString(EncryptedVault.FILE_CUSTOM_RULES, verified.normalizedJson)
-        activeRuleListId = verified.listId ?: "imported"
-        usingImportedRules = true
+        val listId = verified.listId ?: "imported"
+        FirewallController.activeRuleListId = listId
+        FirewallController.usingImportedRules = true
         FirewallController.emitStatus()
 
         return RuleImportResult(
             status = RuleImportStatus.IMPORTED,
             ruleCount = verified.ruleCount.toLong(),
-            listId = activeRuleListId,
+            listId = listId,
         )
     }
 
-    private fun restoreImportedRulesIfValid() {
-        val saved = vault.readString(EncryptedVault.FILE_CUSTOM_RULES) ?: return
-        val verified = verifier.verifyAndValidate(saved.toByteArray(Charsets.UTF_8))
-        if (verified.status == RuleImportStatus.IMPORTED && verified.normalizedJson != null) {
-            if (FirewallController.trackerMatcher.loadFromJson(verified.normalizedJson)) {
-                activeRuleListId = verified.listId ?: "imported"
-                usingImportedRules = true
-            }
-        } else {
-            // Fallback cleanly to bundled rules if tampered.
-            reloadBundledRules()
-        }
-    }
-
     private fun reloadBundledRules(): RuleImportResult {
-        return try {
-            val json = activity.resources
-                .openRawResource(R.raw.bundled_tracker_rules)
-                .bufferedReader()
-                .use { it.readText() }
-            FirewallController.trackerMatcher.loadFromJson(json)
-            activeRuleListId = BUNDLED_LIST_ID
-            usingImportedRules = false
-            FirewallController.emitStatus()
+        val ok = FirewallController.loadBundledRules(activity)
+        FirewallController.emitStatus()
+        return if (ok) {
             RuleImportResult(
                 status = RuleImportStatus.IMPORTED,
                 ruleCount = FirewallController.trackerMatcher.bundledRuleCount().toLong(),
-                listId = BUNDLED_LIST_ID,
+                listId = FirewallController.BUNDLED_LIST_ID,
             )
-        } catch (_: Throwable) {
+        } else {
             RuleImportResult(
                 status = RuleImportStatus.READ_ERROR,
                 ruleCount = 0,
@@ -292,6 +261,5 @@ class StorageHostApiImpl(
 
     companion object {
         const val REQUEST_CODE_IMPORT_RULES = 4003
-        private const val BUNDLED_LIST_ID = "zelomuro-bundled-v1"
     }
 }

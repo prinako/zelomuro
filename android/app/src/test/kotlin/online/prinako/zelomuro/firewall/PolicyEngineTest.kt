@@ -1,6 +1,7 @@
 package online.prinako.zelomuro.firewall
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,7 +54,43 @@ class PolicyEngineTest {
     }
 
     @Test
-    fun allowsUnknownUidByDefaultAndTracksCounters() {
+    fun preservesRuleAcrossLegitimateUpdateAndClearsOnUninstallOrBindingChange() {
+        val engine = PolicyEngine()
+        engine.setRule(
+            packageName = "example.app",
+            action = PolicyEngine.DecisionAction.BLOCK,
+            uid = 10300,
+            firstInstallTime = 1_700_000_000_000L,
+        )
+
+        // Same UID and firstInstallTime => legitimate update preserves rule.
+        assertFalse(
+            engine.onPackageUpdated(
+                packageName = "example.app",
+                uid = 10300,
+                firstInstallTime = 1_700_000_000_000L,
+            ),
+        )
+        assertEquals(1, engine.getRules().size)
+
+        // Changed firstInstallTime => reinstall invalidates rule.
+        assertTrue(
+            engine.onPackageUpdated(
+                packageName = "example.app",
+                uid = 10300,
+                firstInstallTime = 1_700_000_999_000L,
+            ),
+        )
+        assertTrue(engine.getRules().isEmpty())
+
+        engine.setRule("example.uninstall", PolicyEngine.DecisionAction.BLOCK, uid = 10301, firstInstallTime = 5L)
+        assertTrue(engine.onPackageUninstalled("example.uninstall"))
+        assertTrue(engine.getRules().isEmpty())
+        assertFalse(engine.onPackageUninstalled("example.nonexistent"))
+    }
+
+    @Test
+    fun separatesForwardedBlockedReceivedAndUnidentifiedCounters() {
         val engine = PolicyEngine()
         val unknown = engine.evaluate(
             attributionKind = PolicyEngine.AttributionKind.UNKNOWN,
@@ -64,12 +101,26 @@ class PolicyEngineTest {
         assertEquals(PolicyEngine.DecisionAction.ALLOW, unknown.action)
         assertEquals("unknown_uid_allowed", unknown.reason)
 
-        engine.recordAllowed(100L)
-        engine.recordBlocked(40L)
+        engine.recordAllowed(100L, unidentified = true)
+        engine.recordBlocked(40L, unidentified = false)
+        engine.recordBlocked(25L, unidentified = true)
         engine.recordBytesIn(250L)
+
         assertEquals(1L, engine.allowedCount)
-        assertEquals(1L, engine.blockedCount)
-        assertEquals(140L, engine.bytesOut)
+        assertEquals(2L, engine.blockedCount)
+        assertEquals(100L, engine.bytesOut)
+        assertEquals(65L, engine.bytesBlocked)
         assertEquals(250L, engine.bytesIn)
+        assertEquals(2L, engine.unidentifiedCount)
+
+        engine.setRule("example.wipe", PolicyEngine.DecisionAction.BLOCK)
+        engine.clearAll()
+        assertTrue(engine.getRules().isEmpty())
+        assertEquals(0L, engine.allowedCount)
+        assertEquals(0L, engine.blockedCount)
+        assertEquals(0L, engine.bytesOut)
+        assertEquals(0L, engine.bytesBlocked)
+        assertEquals(0L, engine.bytesIn)
+        assertEquals(0L, engine.unidentifiedCount)
     }
 }

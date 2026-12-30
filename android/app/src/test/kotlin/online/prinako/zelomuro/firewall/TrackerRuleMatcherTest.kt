@@ -68,4 +68,29 @@ class TrackerRuleMatcherTest {
         assertEquals(2, matcher.bundledRuleCount())
         assertNotNull(matcher.matchDomain("tracker.example"))
     }
+
+    @Test
+    fun resetAllClearsAlertsOverridesCountersAndReenables() {
+        val matcher = TrackerRuleMatcher()
+        assertTrue(matcher.loadFromJson(sampleJson))
+        val rule = matcher.matchDomain("tracker.example")!!
+        matcher.recordBlockedAlert(
+            timestampMs = 1000L,
+            rawDomain = "tracker.example",
+            rule = rule,
+            attribution = PolicyEngine.AttributionKind.APP,
+            packageName = "example.app",
+            appLabel = "Example App",
+            sharedPackages = emptyList(),
+        )
+        matcher.allowDomain("tracker.example")
+        matcher.setEnabled(false)
+
+        matcher.resetAll()
+        assertTrue(matcher.isEnabled())
+        assertEquals(0L, matcher.blockedTrackerCount())
+        assertTrue(matcher.getAllowOverrides().isEmpty())
+        assertTrue(matcher.getAlerts().isEmpty())
+        assertNotNull(matcher.matchDomain("tracker.example"))
+    }
 }

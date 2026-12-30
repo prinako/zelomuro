@@ -151,6 +151,15 @@ class _FirewallScreenState extends ConsumerState<FirewallScreen> {
             ),
           ),
           const SizedBox(height: ZelomuroSpacing.md),
+          if (!fwState.status.perAppAttributionSupported) ...[
+            CoverageNotice(
+              key: const Key('firewall_unsupported_api_notice'),
+              icon: Icons.lock_outline,
+              title: l10n.fwUnsupportedApiTitle,
+              text: l10n.fwUnsupportedApiBody,
+            ),
+            const SizedBox(height: ZelomuroSpacing.sm),
+          ],
           CoverageNotice(
             icon: Icons.warning_amber_outlined,
             title: l10n.firewallDisclosureTitle,
@@ -158,8 +167,8 @@ class _FirewallScreenState extends ConsumerState<FirewallScreen> {
           ),
           const SizedBox(height: ZelomuroSpacing.sm),
           CoverageNotice(
-            icon: Icons.memory_outlined,
-            text: l10n.fwRulesInMemoryNote,
+            icon: Icons.enhanced_encryption_outlined,
+            text: l10n.fwRulesPersistedNote,
           ),
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           SectionHeader(title: l10n.fwRulesTitle, count: filteredApps.length),
@@ -210,8 +219,10 @@ class _FirewallScreenState extends ConsumerState<FirewallScreen> {
               _FirewallAppRuleTile(
                 app: app,
                 allowed: !fwState.isBlocked(app.packageName),
-                onChanged: (allow) =>
-                    fwVm.setAppAllowed(app.packageName, allow: allow),
+                onChanged: fwState.status.perAppAttributionSupported
+                    ? (allow) =>
+                          fwVm.setAppAllowed(app.packageName, allow: allow)
+                    : null,
               ),
               const SizedBox(height: ZelomuroSpacing.sm),
             ],
@@ -231,7 +242,7 @@ class _FirewallAppRuleTile extends StatelessWidget {
 
   final InstalledApp app;
   final bool allowed;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

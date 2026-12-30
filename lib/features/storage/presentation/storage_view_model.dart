@@ -64,6 +64,11 @@ class StorageViewModel extends AsyncNotifier<StorageViewState> {
     await updatePreferences(current.copyWith(maxHistoryEntries: limit));
   }
 
+  Future<void> setHistoryPaused(bool paused) async {
+    final current = state.asData?.value.prefs ?? const StoredPreferences();
+    await updatePreferences(current.copyWith(historyPaused: paused));
+  }
+
   Future<void> setSecureScreenEnabled(bool enabled) async {
     final repo = ref.read(storageRepositoryProvider);
     await repo.setSecureScreenEnabled(enabled);

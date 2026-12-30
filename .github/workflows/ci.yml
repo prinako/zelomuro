@@ -51,7 +51,9 @@ jobs:
           flutter gen-l10n
 
       - name: Run release verification and privacy audit
-        run: ./tools/verify_release.sh
+        run: |
+          chmod +x android/gradlew tools/verify_release.sh tools/sign_rules.sh
+          ./tools/verify_release.sh
 
       - name: Test offline rule signing round-trip
         run: |

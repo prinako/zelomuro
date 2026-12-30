@@ -8,7 +8,9 @@ import java.nio.ByteBuffer
 import java.nio.channels.SelectionKey
 import java.nio.channels.Selector
 import java.nio.channels.SocketChannel
+import java.util.ArrayDeque
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
@@ -16,7 +18,8 @@ import java.util.concurrent.atomic.AtomicLong
  * Lightweight non-blocking NIO TCP proxy over [VpnService.protect]ed sockets.
  *
  * Bridges TUN TCP segments to real upstream TCP streams without TLS interception
- * or payload storage. Enforces session caps and idle timeouts.
+ * or payload storage. Uses selector-thread-only key operations, bounded
+ * `OP_WRITE` backpressure queues, session caps, and idle timeouts.
  */
 class TcpForwarder(
     private val vpnService: VpnService,
@@ -48,10 +51,14 @@ class TcpForwarder(
         var mySeq: Long,
         var clientNextSeq: Long,
         @Volatile var lastActiveMs: Long,
+        val pendingWrites: ArrayDeque<ByteBuffer> = ArrayDeque(),
+        var pendingBytes: Int = 0,
+        var clientFinPending: Boolean = false,
     )
 
     private val running = AtomicBoolean(true)
     private val selector: Selector = Selector.open()
+    private val pendingSelectorOps = ConcurrentLinkedQueue<() -> Unit>()
     private val sessions = ConcurrentHashMap<SessionKey, TcpSession>()
     private val isnSeed = AtomicLong(100_000L)
     private val readBuffer: ByteBuffer = ByteBuffer.allocate(16 * 1024)
@@ -97,34 +104,69 @@ class TcpForwarder(
         }
         session.lastActiveMs = now
 
+        var shouldCloseRst = false
+        var shouldCloseClean = false
+        var enableWriteInterest = false
+
         synchronized(session) {
+            if (session.state == TcpState.CLOSED) return
             if (session.state == TcpState.SYN_ACK_SENT && packet.isAck) {
                 session.state = TcpState.ESTABLISHED
             }
 
-            if (packet.payloadLength > 0 && session.channel.isConnected) {
-                val payload = ByteBuffer.wrap(raw, packet.payloadOffset, packet.payloadLength)
-                try {
-                    while (payload.hasRemaining()) {
-                        session.channel.write(payload)
+            if (packet.payloadLength > 0) {
+                val len = packet.payloadLength
+                if (session.pendingBytes + len > MAX_PENDING_WRITE_BYTES) {
+                    shouldCloseRst = true
+                } else {
+                    val copy = raw.copyOfRange(packet.payloadOffset, packet.payloadOffset + len)
+                    session.pendingWrites.addLast(ByteBuffer.wrap(copy))
+                    session.pendingBytes += len
+                    session.clientNextSeq = (packet.tcpSeq + len) and 0xFFFFFFFFL
+                    if (session.state != TcpState.CONNECTING) {
+                        sendControlPacket(session, PacketParser.TCP_FLAG_ACK)
+                        enableWriteInterest = true
                     }
-                    session.clientNextSeq = (packet.tcpSeq + packet.payloadLength) and 0xFFFFFFFFL
-                    sendControlPacket(session, PacketParser.TCP_FLAG_ACK)
-                } catch (_: Throwable) {
-                    closeSession(key, sendRst = true)
-                    return
                 }
             }
 
-            if (packet.isFin) {
+            if (!shouldCloseRst && packet.isFin) {
                 session.clientNextSeq = (packet.tcpSeq + packet.payloadLength + 1) and 0xFFFFFFFFL
                 sendControlPacket(session, PacketParser.TCP_FLAG_ACK)
-                if (session.state != TcpState.FIN_SENT) {
-                    session.state = TcpState.FIN_SENT
-                    sendControlPacket(session, PacketParser.TCP_FLAG_FIN or PacketParser.TCP_FLAG_ACK)
-                    session.mySeq = (session.mySeq + 1) and 0xFFFFFFFFL
+                if (session.pendingWrites.isNotEmpty()) {
+                    session.clientFinPending = true
+                } else {
+                    if (session.state != TcpState.FIN_SENT) {
+                        session.state = TcpState.FIN_SENT
+                        sendControlPacket(
+                            session,
+                            PacketParser.TCP_FLAG_FIN or PacketParser.TCP_FLAG_ACK,
+                        )
+                        session.mySeq = (session.mySeq + 1) and 0xFFFFFFFFL
+                    }
+                    shouldCloseClean = true
                 }
-                closeSession(key, sendRst = false)
+            }
+        }
+
+        if (shouldCloseRst) {
+            closeSession(key, sendRst = true)
+            return
+        }
+        if (shouldCloseClean) {
+            closeSession(key, sendRst = false)
+            return
+        }
+        if (enableWriteInterest) {
+            enqueueSelectorOp {
+                if (session.state == TcpState.CLOSED || !session.channel.isOpen) return@enqueueSelectorOp
+                val existingKey = session.channel.keyFor(selector)
+                if (existingKey != null && existingKey.isValid && session.state != TcpState.CONNECTING) {
+                    val ops = existingKey.interestOps()
+                    if ((ops and SelectionKey.OP_WRITE) == 0) {
+                        existingKey.interestOps(ops or SelectionKey.OP_WRITE)
+                    }
+                }
             }
         }
     }
@@ -152,11 +194,16 @@ class TcpForwarder(
 
             val connected = channel.connect(InetSocketAddress(key.dstAddress, key.dstPort))
             if (connected) {
-                onConnected(session)
+                enqueueSelectorOp {
+                    if (session.state != TcpState.CLOSED && session.channel.isOpen) {
+                        onConnected(session, existingKey = null)
+                    }
+                }
             } else {
-                synchronized(selector) {
-                    selector.wakeup()
-                    channel.register(selector, SelectionKey.OP_CONNECT, session)
+                enqueueSelectorOp {
+                    if (session.state != TcpState.CLOSED && session.channel.isOpen) {
+                        session.channel.register(selector, SelectionKey.OP_CONNECT, session)
+                    }
                 }
             }
         } catch (_: Throwable) {
@@ -169,11 +216,32 @@ class TcpForwarder(
         }
     }
 
+    private fun enqueueSelectorOp(op: () -> Unit) {
+        if (!running.get()) return
+        pendingSelectorOps.add(op)
+        try {
+            selector.wakeup()
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun drainSelectorOps() {
+        while (true) {
+            val op = pendingSelectorOps.poll() ?: break
+            try {
+                op()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     private fun runSelectorLoop() {
         while (running.get()) {
             try {
+                drainSelectorOps()
                 val ready = selector.select(2_000L)
                 if (!running.get()) break
+                drainSelectorOps()
                 if (ready > 0) {
                     val iter = selector.selectedKeys().iterator()
                     while (iter.hasNext()) {
@@ -183,8 +251,13 @@ class TcpForwarder(
                         val session = selKey.attachment() as? TcpSession ?: continue
                         if (selKey.isConnectable) {
                             handleConnectable(selKey, session)
-                        } else if (selKey.isReadable) {
-                            handleReadable(session)
+                        } else {
+                            if (selKey.isValid && selKey.isWritable) {
+                                handleWritable(selKey, session)
+                            }
+                            if (selKey.isValid && selKey.isReadable) {
+                                handleReadable(session)
+                            }
                         }
                     }
                 }
@@ -198,26 +271,84 @@ class TcpForwarder(
     private fun handleConnectable(selKey: SelectionKey, session: TcpSession) {
         try {
             if (session.channel.finishConnect()) {
-                selKey.interestOps(SelectionKey.OP_READ)
-                onConnected(session)
+                onConnected(session, selKey)
             }
         } catch (_: Throwable) {
             closeSession(session.key, sendRst = true)
         }
     }
 
-    private fun onConnected(session: TcpSession) {
+    private fun onConnected(session: TcpSession, existingKey: SelectionKey?) {
+        val wantWrite: Boolean
         synchronized(session) {
+            if (session.state == TcpState.CLOSED) return
             session.state = TcpState.SYN_ACK_SENT
             session.lastActiveMs = System.currentTimeMillis()
             sendControlPacket(session, PacketParser.TCP_FLAG_SYN or PacketParser.TCP_FLAG_ACK)
             session.mySeq = (session.mySeq + 1) and 0xFFFFFFFFL
+            wantWrite = session.pendingWrites.isNotEmpty()
         }
-        if (session.channel.keyFor(selector) == null) {
-            synchronized(selector) {
-                selector.wakeup()
-                session.channel.register(selector, SelectionKey.OP_READ, session)
+        val ops = if (wantWrite) {
+            SelectionKey.OP_READ or SelectionKey.OP_WRITE
+        } else {
+            SelectionKey.OP_READ
+        }
+        if (existingKey != null && existingKey.isValid) {
+            existingKey.interestOps(ops)
+        } else if (session.channel.keyFor(selector) == null && session.channel.isOpen) {
+            session.channel.register(selector, ops, session)
+        }
+    }
+
+    private fun handleWritable(selKey: SelectionKey, session: TcpSession) {
+        var shouldCloseRst = false
+        var shouldCloseClean = false
+        var queueEmpty = false
+
+        synchronized(session) {
+            if (session.state == TcpState.CLOSED || !session.channel.isConnected) return
+            try {
+                while (session.pendingWrites.isNotEmpty()) {
+                    val buf = session.pendingWrites.peekFirst() ?: break
+                    val before = buf.remaining()
+                    val written = session.channel.write(buf)
+                    if (written > 0) {
+                        session.pendingBytes = (session.pendingBytes - (before - buf.remaining()))
+                            .coerceAtLeast(0)
+                        session.lastActiveMs = System.currentTimeMillis()
+                    }
+                    if (buf.hasRemaining()) {
+                        break
+                    }
+                    session.pendingWrites.removeFirst()
+                }
+                queueEmpty = session.pendingWrites.isEmpty()
+                if (queueEmpty && session.clientFinPending) {
+                    if (session.state != TcpState.FIN_SENT) {
+                        session.state = TcpState.FIN_SENT
+                        sendControlPacket(
+                            session,
+                            PacketParser.TCP_FLAG_FIN or PacketParser.TCP_FLAG_ACK,
+                        )
+                        session.mySeq = (session.mySeq + 1) and 0xFFFFFFFFL
+                    }
+                    shouldCloseClean = true
+                }
+            } catch (_: Throwable) {
+                shouldCloseRst = true
             }
+        }
+
+        if (shouldCloseRst) {
+            closeSession(session.key, sendRst = true)
+            return
+        }
+        if (shouldCloseClean) {
+            closeSession(session.key, sendRst = false)
+            return
+        }
+        if (queueEmpty && selKey.isValid) {
+            selKey.interestOps(selKey.interestOps() and SelectionKey.OP_WRITE.inv())
         }
     }
 
@@ -302,6 +433,8 @@ class TcpForwarder(
                 } catch (_: Throwable) {
                 }
             }
+            removed.pendingWrites.clear()
+            removed.pendingBytes = 0
             removed.state = TcpState.CLOSED
             try {
                 removed.channel.close()
@@ -312,6 +445,7 @@ class TcpForwarder(
 
     override fun close() {
         if (!running.compareAndSet(true, false)) return
+        pendingSelectorOps.clear()
         sessions.keys.toList().forEach { closeSession(it, sendRst = false) }
         try {
             selector.wakeup()
@@ -319,5 +453,9 @@ class TcpForwarder(
         } catch (_: Throwable) {
         }
         selectorThread.join(500)
+    }
+
+    companion object {
+        private const val MAX_PENDING_WRITE_BYTES = 64 * 1024
     }
 }

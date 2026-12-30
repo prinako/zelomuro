@@ -53,6 +53,25 @@ class TrackerRuleMatcher(private val maxAlerts: Int = 200) {
 
     fun getAllowOverrides(): List<String> = allowOverrides.sorted()
 
+    fun restoreAllowOverrides(domains: Collection<String>) {
+        allowOverrides.clear()
+        for (raw in domains) {
+            val domain = normalize(raw)
+            if (domain.isNotEmpty()) {
+                allowOverrides.add(domain)
+            }
+        }
+    }
+
+    fun resetAll() {
+        enabled.set(true)
+        blockedCounter.set(0L)
+        allowOverrides.clear()
+        synchronized(alertLock) {
+            alerts.clear()
+        }
+    }
+
     /**
      * Loads rules from JSON without external JSON libraries (keeps pure JVM tests
      * independent of org.json stubs on Android). Preserves previous rules on error.

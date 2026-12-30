@@ -24,8 +24,11 @@ class FirewallStatusSnapshot {
     required this.activeNetwork,
     required this.bytesIn,
     required this.bytesOut,
+    required this.bytesBlocked,
     required this.blockedCount,
     required this.allowedCount,
+    required this.unidentifiedCount,
+    required this.perAppAttributionSupported,
     required this.loggingEnabled,
     this.activeSinceMs,
     this.statusMessage,
@@ -36,8 +39,11 @@ class FirewallStatusSnapshot {
   final NetworkTransport activeNetwork;
   final int bytesIn;
   final int bytesOut;
+  final int bytesBlocked;
   final int blockedCount;
   final int allowedCount;
+  final int unidentifiedCount;
+  final bool perAppAttributionSupported;
   final bool loggingEnabled;
   final String? statusMessage;
 }

@@ -3,13 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zelomuro/features/firewall/data/pigeon/firewall_api.g.dart';
 import 'package:zelomuro/features/firewall/domain/entities/firewall_models.dart';
 import 'package:zelomuro/features/firewall/presentation/firewall_view_model.dart';
+import 'package:zelomuro/features/storage/presentation/storage_view_model.dart';
 
 import '../helpers/fake_firewall_data_source.dart';
+import '../helpers/fake_storage_data_source.dart';
 
 void main() {
   ProviderContainer createContainer(FakeFirewallDataSource fake) {
     final container = ProviderContainer(
-      overrides: [firewallDataSourceProvider.overrideWithValue(fake)],
+      overrides: [
+        firewallDataSourceProvider.overrideWithValue(fake),
+        storageDataSourceProvider.overrideWithValue(FakeStorageDataSource()),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -33,24 +38,27 @@ void main() {
       FirewallStatusSnapshot(
         state: VpnTunnelState.revoked,
         activeNetwork: NetworkTransport.none,
-        bytesIn: 0,
-        bytesOut: 0,
-        blockedCount: 0,
-        allowedCount: 0,
+        bytesIn: 200,
+        bytesOut: 120,
+        bytesBlocked: 80,
+        blockedCount: 2,
+        allowedCount: 3,
+        unidentifiedCount: 1,
+        perAppAttributionSupported: false,
         loggingEnabled: false,
       ),
     );
-    expect(
-      container.read(firewallViewModelProvider).value!.status.state,
-      FirewallTunnelState.revoked,
-    );
-    expect(
-      container.read(firewallViewModelProvider).value!.status.isActive,
-      isFalse,
-    );
+    final revoked = container.read(firewallViewModelProvider).value!.status;
+    expect(revoked.state, FirewallTunnelState.revoked);
+    expect(revoked.isActive, isFalse);
+    expect(revoked.bytesOut, 120);
+    expect(revoked.bytesBlocked, 80);
+    expect(revoked.bytesAttemptedOut, 200);
+    expect(revoked.unidentifiedCount, 1);
+    expect(revoked.perAppAttributionSupported, isFalse);
   });
 
-  test('toggles per-app allow/block rules in memory', () async {
+  test('toggles per-app allow/block rules and reloads after wipe', () async {
     final fake = FakeFirewallDataSource();
     final container = createContainer(fake);
     await container.read(firewallViewModelProvider.future);
@@ -69,13 +77,19 @@ void main() {
       1,
     );
 
-    await vm.setAppAllowed('example.chat', allow: true);
+    // Simulate native wipe clearing rules & tracker overrides.
+    await fake.setAppRule('example.chat', FirewallAction.allow);
+    await vm.reloadFromHost();
     expect(
       container
           .read(firewallViewModelProvider)
           .value!
           .isBlocked('example.chat'),
       isFalse,
+    );
+    expect(
+      container.read(firewallViewModelProvider).value!.blockedRuleCount,
+      0,
     );
   });
 

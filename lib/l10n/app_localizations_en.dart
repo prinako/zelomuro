@@ -115,7 +115,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody2 =>
-      'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Rules and optional flow logs stay in memory only.';
+      'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Policies and optional history stay in a local encrypted vault; the optional flow log stays in memory only.';
 
   @override
   String get onboardingTitle3 => 'Honest about limits';
@@ -845,7 +845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m3TrackerToggleSub =>
-      'Applies to unencrypted DNS queries while the local VPN is active.';
+      'Applies only to unencrypted UDP/53 DNS queries while the local VPN is active. Cannot inspect Private DNS (DoT), DoH, TCP DNS, direct IPs, or encrypted HTTPS/TLS traffic.';
 
   @override
   String get m3AlertsTitle => 'Explainable alerts';
@@ -893,13 +893,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get m3PauseHistorySub =>
-      'Stops recording new inventory changes while paused (in memory only).';
+      'Stops recording new inventory changes while paused.';
 
   @override
-  String get m3ClearHistory => 'Clear in-memory history';
+  String get m3ClearHistory => 'Clear history';
 
   @override
-  String get m3ClearHistoryDone => 'In-memory history cleared.';
+  String get m3ClearHistoryDone => 'History cleared.';
 
   @override
   String get m3HistoryEmpty => 'No timeline events recorded yet.';
@@ -1060,5 +1060,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBodyInMemoryM4 =>
-      'Preferences, firewall settings, and optional history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. Backups, device transfers, and lock-screen previews are disabled.';
+      'Preferences, firewall policies, custom rules, and inventory history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. The optional 500-entry metadata flow log stays in memory only. Backups, device transfers, and lock-screen previews are disabled.';
+
+  @override
+  String get fwRulesPersistedNote =>
+      'Rules are saved in Zelomuro\'s local AES-256-GCM encrypted vault, preserved across app updates, restarts, and reboots, and cleared if an app is uninstalled or reinstalled with a new UID or install timestamp.';
+
+  @override
+  String get fwUnsupportedApiTitle =>
+      'Per-app blocking unavailable on this Android version';
+
+  @override
+  String get fwUnsupportedApiBody =>
+      'Android 8–9 (API < 29) does not provide per-app connection attribution (getConnectionOwnerUid). Per-app switches are disabled on this device. Unencrypted UDP/53 tracker blocking remains available while the local VPN is active.';
+
+  @override
+  String fwUnidentifiedTrafficNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packets could not be attributed to an app',
+      one: '1 packet could not be attributed to an app',
+    );
+    return '$_temp0 (allowed by default; Zelomuro never guesses an app from an IP address).';
+  }
+
+  @override
+  String trafficStatsReceived(String bytes) {
+    return 'Received $bytes';
+  }
+
+  @override
+  String trafficStatsForwarded(String bytes) {
+    return 'Forwarded $bytes';
+  }
+
+  @override
+  String trafficStatsBlocked(String bytes) {
+    return 'Blocked $bytes';
+  }
+
+  @override
+  String trafficStatsAttempted(String bytes) {
+    return 'Attempted $bytes';
+  }
+
+  @override
+  String trafficFlowBlockedBytes(String bytes) {
+    return '$bytes attempted (blocked)';
+  }
+
+  @override
+  String trafficFlowForwardedBytes(String bytes) {
+    return '$bytes forwarded';
+  }
 }

@@ -141,8 +141,11 @@ class FirewallRepositoryImpl implements FirewallRepository {
       },
       bytesIn: snap.bytesIn,
       bytesOut: snap.bytesOut,
+      bytesBlocked: snap.bytesBlocked,
       blockedCount: snap.blockedCount,
       allowedCount: snap.allowedCount,
+      unidentifiedCount: snap.unidentifiedCount,
+      perAppAttributionSupported: snap.perAppAttributionSupported,
       loggingEnabled: snap.loggingEnabled,
       statusMessage: snap.statusMessage,
     );

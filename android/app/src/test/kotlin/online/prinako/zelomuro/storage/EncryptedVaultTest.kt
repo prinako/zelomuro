@@ -30,6 +30,9 @@ class EncryptedVaultTest {
         val vault = EncryptedVault(dir, kp)
 
         assertTrue(vault.writeString(EncryptedVault.FILE_PREFS, "v1|dark||true"))
+        assertTrue(vault.writeString(EncryptedVault.FILE_HISTORY, "[]"))
+        assertTrue(vault.writeString(EncryptedVault.FILE_FIREWALL, "{}"))
+        assertTrue(vault.writeString(EncryptedVault.FILE_CUSTOM_RULES, "{}"))
         assertEquals("v1|dark||true", vault.readString(EncryptedVault.FILE_PREFS))
         assertTrue(vault.totalStorageBytes() > 0L)
         assertEquals(VaultHealth.OK, vault.health())
@@ -45,6 +48,10 @@ class EncryptedVaultTest {
 
         vault.wipeAll()
         assertTrue(kp.deleted)
+        assertNull(vault.readString(EncryptedVault.FILE_PREFS))
+        assertNull(vault.readString(EncryptedVault.FILE_HISTORY))
+        assertNull(vault.readString(EncryptedVault.FILE_FIREWALL))
+        assertNull(vault.readString(EncryptedVault.FILE_CUSTOM_RULES))
         assertEquals(0L, vault.totalStorageBytes())
         assertEquals(VaultHealth.OK, vault.health())
         dir.deleteRecursively()

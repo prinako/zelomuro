@@ -78,6 +78,10 @@ class AppPreferencesViewModel extends Notifier<AppPreferences> {
     }
   }
 
+  void resetLocal() {
+    state = const AppPreferences();
+  }
+
   void _persist(StoredPreferences Function(StoredPreferences) transform) {
     final storageState = ref.read(storageViewModelProvider).asData?.value;
     if (storageState == null) {

@@ -15,17 +15,27 @@ import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import online.prinako.zelomuro.MainActivity
 
 /**
- * Local-only Android [VpnService] implementing Zelomuro's in-memory firewall.
+ * Local-only Android [VpnService] implementing Zelomuro's encrypted-persisted
+ * firewall.
  *
+ * - Hydrates policies from the shared encrypted vault in [onCreate] so restarts,
+ *   process deaths, and Always-On VPN boots preserve user rules before any
+ *   packet is filtered.
  * - Never substitutes a third-party DNS service.
  * - Never mirrors traffic or forwards to a developer VPN.
  * - Excludes only Zelomuro itself; all other apps are filtered inside the tunnel.
+ * - Uses `Os.poll` with timeout so idle TUN operation does not busy-spin and
+ *   shutdown completes promptly.
  * - Never reports [VpnTunnelState.ACTIVE] unless the TUN interface is established.
  */
 class ZelomuroVpnService : VpnService() {
@@ -40,6 +50,7 @@ class ZelomuroVpnService : VpnService() {
     private var tickerThread: Thread? = null
 
     private val running = AtomicBoolean(false)
+    private val starting = AtomicBoolean(false)
     private lateinit var connectivityManager: ConnectivityManager
     private lateinit var uidResolver: UidResolver
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -49,20 +60,8 @@ class ZelomuroVpnService : VpnService() {
         super.onCreate()
         connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         uidResolver = FirewallController.ensureResolver(this)
-        loadBundledTrackerRules()
+        FirewallController.hydrateFromVault(this)
         createNotificationChannel()
-    }
-
-    private fun loadBundledTrackerRules() {
-        if (FirewallController.trackerMatcher.bundledRuleCount() > 0) return
-        try {
-            val json = resources.openRawResource(online.prinako.zelomuro.R.raw.bundled_tracker_rules)
-                .bufferedReader()
-                .use { it.readText() }
-            FirewallController.trackerMatcher.loadFromJson(json)
-        } catch (_: Throwable) {
-            // Preserve empty/previous rule set on failure.
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -74,8 +73,12 @@ class ZelomuroVpnService : VpnService() {
             }
             ACTION_START, null -> {
                 startForegroundCompat(buildNotification())
-                if (!running.get()) {
-                    startTunnel()
+                if (!running.get() && starting.compareAndSet(false, true)) {
+                    try {
+                        startTunnel()
+                    } finally {
+                        starting.set(false)
+                    }
                 }
                 START_NOT_STICKY
             }
@@ -115,12 +118,21 @@ class ZelomuroVpnService : VpnService() {
             FirewallController.updateState(
                 VpnTunnelState.ERROR,
                 message = "disallowed_self_failed",
+                resetStartTime = true,
             )
+            stopForegroundCompat()
             stopSelf()
             return
         }
 
         // Preserve system DNS servers from the active network; never substitute 3rd-party DNS.
+        val activeNetwork = connectivityManager.activeNetwork
+        if (activeNetwork != null) {
+            try {
+                builder.setUnderlyingNetworks(arrayOf(activeNetwork))
+            } catch (_: Throwable) {
+            }
+        }
         val dnsServers = readSystemDnsServers()
         for (dns in dnsServers) {
             try {
@@ -139,6 +151,7 @@ class ZelomuroVpnService : VpnService() {
             FirewallController.updateState(
                 VpnTunnelState.ERROR,
                 message = "establish_failed",
+                resetStartTime = true,
             )
             stopForegroundCompat()
             stopSelf()
@@ -183,9 +196,32 @@ class ZelomuroVpnService : VpnService() {
     private fun runTunLoop(pfd: ParcelFileDescriptor) {
         val input = FileInputStream(pfd.fileDescriptor)
         val buffer = ByteArray(MAX_PACKET_SIZE)
+        val pollFd = StructPollfd().apply {
+            fd = pfd.fileDescriptor
+            events = OsConstants.POLLIN.toShort()
+        }
+        val pollFds = arrayOf(pollFd)
 
         try {
             while (running.get()) {
+                pollFd.revents = 0
+                val ready = try {
+                    Os.poll(pollFds, TUN_POLL_TIMEOUT_MS)
+                } catch (e: ErrnoException) {
+                    if (e.errno == OsConstants.EINTR) continue
+                    break
+                } catch (_: Throwable) {
+                    break
+                }
+                if (!running.get()) break
+                if (ready == 0) continue
+
+                val revents = pollFd.revents.toInt()
+                if ((revents and (OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL)) != 0) {
+                    break
+                }
+                if ((revents and OsConstants.POLLIN) == 0) continue
+
                 val read = try {
                     input.read(buffer)
                 } catch (_: Throwable) {
@@ -198,6 +234,10 @@ class ZelomuroVpnService : VpnService() {
                 handleOutboundPacket(packet, buffer)
             }
         } finally {
+            try {
+                input.close()
+            } catch (_: Throwable) {
+            }
             if (running.get()) {
                 stopTunnel(VpnTunnelState.STOPPED, message = "tun_closed")
                 stopSelf()
@@ -207,6 +247,8 @@ class ZelomuroVpnService : VpnService() {
 
     private fun handleOutboundPacket(packet: PacketParser.ParsedPacket, raw: ByteArray) {
         val attribution = uidResolver.resolve(packet)
+        val isUnidentified = attribution.kind == PolicyEngine.AttributionKind.UNKNOWN ||
+            attribution.kind == PolicyEngine.AttributionKind.UNSUPPORTED_API
         val decision = FirewallController.policyEngine.evaluate(
             attributionKind = attribution.kind,
             packageName = attribution.packageName,
@@ -227,7 +269,10 @@ class ZelomuroVpnService : VpnService() {
 
         val isBlocked = decision.action == PolicyEngine.DecisionAction.BLOCK
         if (isBlocked) {
-            FirewallController.policyEngine.recordBlocked(packet.totalLength.toLong())
+            FirewallController.policyEngine.recordBlocked(
+                bytesBlocked = packet.totalLength.toLong(),
+                unidentified = isUnidentified,
+            )
             if (packet.protocol == PacketParser.PROTO_TCP && !packet.isRst) {
                 writeTunDirect(PacketParser.buildTcpRst(packet))
             }
@@ -235,7 +280,7 @@ class ZelomuroVpnService : VpnService() {
             return
         }
 
-        // Check bundled offline tracker list on unencrypted DNS queries.
+        // Check offline tracker list on unencrypted UDP/53 DNS queries.
         if (observableDomain != null) {
             val matchedRule = FirewallController.trackerMatcher.matchDomain(observableDomain)
             if (matchedRule != null) {
@@ -243,7 +288,10 @@ class ZelomuroVpnService : VpnService() {
                     action = PolicyEngine.DecisionAction.BLOCK,
                     reason = "tracker_rule_block",
                 )
-                FirewallController.policyEngine.recordBlocked(packet.totalLength.toLong())
+                FirewallController.policyEngine.recordBlocked(
+                    bytesBlocked = packet.totalLength.toLong(),
+                    unidentified = isUnidentified,
+                )
                 FirewallController.trackerMatcher.recordBlockedAlert(
                     timestampMs = System.currentTimeMillis(),
                     rawDomain = observableDomain,
@@ -273,7 +321,10 @@ class ZelomuroVpnService : VpnService() {
             }
         }
 
-        FirewallController.policyEngine.recordAllowed(packet.totalLength.toLong())
+        FirewallController.policyEngine.recordAllowed(
+            bytesOut = packet.totalLength.toLong(),
+            unidentified = isUnidentified,
+        )
         when (packet.protocol) {
             PacketParser.PROTO_UDP -> {
                 udpForwarder?.forward(packet, raw)
@@ -331,7 +382,7 @@ class ZelomuroVpnService : VpnService() {
             try {
                 Thread.sleep(1_500L)
                 if (running.get()) {
-                    FirewallController.emitStatus()
+                    FirewallController.emitStatusIfChanged()
                 }
             } catch (_: InterruptedException) {
                 break
@@ -360,11 +411,16 @@ class ZelomuroVpnService : VpnService() {
         tcpForwarder = null
 
         try {
+            tunOutput?.close()
+        } catch (_: Throwable) {
+        }
+        tunOutput = null
+
+        try {
             vpnInterface?.close()
         } catch (_: Throwable) {
         }
         vpnInterface = null
-        tunOutput = null
 
         tunThread?.join(500)
         tunThread = null
@@ -393,6 +449,10 @@ class ZelomuroVpnService : VpnService() {
     private fun registerNetworkCallback() {
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
+                try {
+                    setUnderlyingNetworks(arrayOf(network))
+                } catch (_: Throwable) {
+                }
                 FirewallController.updateNetwork(readCurrentTransport())
             }
 
@@ -406,6 +466,11 @@ class ZelomuroVpnService : VpnService() {
             }
 
             override fun onLost(network: Network) {
+                val current = connectivityManager.activeNetwork
+                try {
+                    setUnderlyingNetworks(if (current != null) arrayOf(current) else null)
+                } catch (_: Throwable) {
+                }
                 FirewallController.updateNetwork(readCurrentTransport())
             }
         }
@@ -429,8 +494,31 @@ class ZelomuroVpnService : VpnService() {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 val pkg = intent?.data?.schemeSpecificPart ?: return
-                FirewallController.policyEngine.onPackageChanged(pkg)
+                val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
                 uidResolver.invalidatePackage(pkg)
+
+                when (intent.action) {
+                    Intent.ACTION_PACKAGE_REMOVED -> {
+                        // Preserve rules during legitimate app updates (EXTRA_REPLACING == true).
+                        if (!replacing && FirewallController.policyEngine.onPackageUninstalled(pkg)) {
+                            FirewallController.persistToVault(this@ZelomuroVpnService)
+                        }
+                    }
+                    Intent.ACTION_PACKAGE_REPLACED, Intent.ACTION_PACKAGE_ADDED -> {
+                        if (intent.action == Intent.ACTION_PACKAGE_ADDED && replacing) {
+                            return
+                        }
+                        val meta = uidResolver.lookupPackageMeta(pkg)
+                        val removed = FirewallController.policyEngine.onPackageUpdated(
+                            packageName = pkg,
+                            uid = meta?.uid,
+                            firstInstallTime = meta?.firstInstallTime,
+                        )
+                        if (removed) {
+                            FirewallController.persistToVault(this@ZelomuroVpnService)
+                        }
+                    }
+                }
             }
         }
         packageReceiver = receiver
@@ -540,6 +628,7 @@ class ZelomuroVpnService : VpnService() {
         private const val NOTIFICATION_ID = 2001
         private const val TUN_MTU = 1500
         private const val MAX_PACKET_SIZE = 32_767
+        private const val TUN_POLL_TIMEOUT_MS = 300
         private const val DNS_PORT = 53
         private const val TUN_IPV4 = "10.215.173.1"
         private const val TUN_IPV6 = "fd00:1:fd00:1:fd00:1:fd00:1"

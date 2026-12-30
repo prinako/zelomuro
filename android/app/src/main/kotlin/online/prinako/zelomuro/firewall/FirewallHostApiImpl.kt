@@ -20,20 +20,7 @@ class FirewallHostApiImpl(
 
     init {
         FirewallController.ensureResolver(activity)
-        ensureBundledRulesLoaded()
-    }
-
-    private fun ensureBundledRulesLoaded() {
-        if (FirewallController.trackerMatcher.bundledRuleCount() > 0) return
-        try {
-            val json = activity.resources
-                .openRawResource(online.prinako.zelomuro.R.raw.bundled_tracker_rules)
-                .bufferedReader()
-                .use { it.readText() }
-            FirewallController.trackerMatcher.loadFromJson(json)
-        } catch (_: Throwable) {
-            // Preserve previous rules on error.
-        }
+        FirewallController.hydrateFromVault(activity)
     }
 
     override fun getStatus(): FirewallStatusSnapshot {
@@ -106,6 +93,7 @@ class FirewallHostApiImpl(
             uid = meta?.uid,
             firstInstallTime = meta?.firstInstallTime,
         )
+        FirewallController.persistToVault(activity)
         FirewallController.emitStatus()
     }
 
@@ -123,6 +111,7 @@ class FirewallHostApiImpl(
 
     override fun setFlowLoggingEnabled(enabled: Boolean) {
         FirewallController.flowBuffer.setEnabled(enabled)
+        FirewallController.persistToVault(activity)
         FirewallController.emitStatus()
     }
 
@@ -170,16 +159,19 @@ class FirewallHostApiImpl(
 
     override fun setTrackerBlockingEnabled(enabled: Boolean) {
         FirewallController.trackerMatcher.setEnabled(enabled)
+        FirewallController.persistToVault(activity)
         FirewallController.emitStatus()
     }
 
     override fun allowDomain(domain: String) {
         FirewallController.trackerMatcher.allowDomain(domain)
+        FirewallController.persistToVault(activity)
         FirewallController.emitStatus()
     }
 
     override fun removeDomainOverride(domain: String) {
         FirewallController.trackerMatcher.removeDomainOverride(domain)
+        FirewallController.persistToVault(activity)
         FirewallController.emitStatus()
     }
 

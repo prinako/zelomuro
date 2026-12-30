@@ -9,12 +9,15 @@ import java.nio.channels.DatagramChannel
 import java.nio.channels.SelectionKey
 import java.nio.channels.Selector
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Non-blocking NIO UDP forwarder using [VpnService.protect] sockets.
  *
- * Enforces a bounded session cap and idle timeout to prevent resource exhaustion.
+ * Performs selector registration exclusively on the selector thread, uses a
+ * 4096-byte buffer so EDNS0 DNS responses are not truncated, and enforces
+ * bounded session caps and idle timeouts.
  */
 class UdpForwarder(
     private val vpnService: VpnService,
@@ -39,8 +42,9 @@ class UdpForwarder(
 
     private val running = AtomicBoolean(true)
     private val selector: Selector = Selector.open()
+    private val pendingSelectorOps = ConcurrentLinkedQueue<() -> Unit>()
     private val sessions = ConcurrentHashMap<SessionKey, UdpSession>()
-    private val ioBuffer: ByteBuffer = ByteBuffer.allocate(2048)
+    private val ioBuffer: ByteBuffer = ByteBuffer.allocate(4096)
 
     private val readerThread = Thread(::runSelectorLoop, "zelomuro-udp-fwd").apply {
         isDaemon = true
@@ -81,10 +85,12 @@ class UdpForwarder(
             }
             channel.connect(InetSocketAddress(key.dstAddress, key.dstPort))
             val session = UdpSession(key, channel, now)
-            synchronized(selector) {
-                selector.wakeup()
-                channel.register(selector, SelectionKey.OP_READ, session)
+            pendingSelectorOps.add {
+                if (running.get() && session.channel.isOpen) {
+                    session.channel.register(selector, SelectionKey.OP_READ, session)
+                }
             }
+            selector.wakeup()
             session
         } catch (_: Throwable) {
             try {
@@ -95,11 +101,23 @@ class UdpForwarder(
         }
     }
 
+    private fun drainSelectorOps() {
+        while (true) {
+            val op = pendingSelectorOps.poll() ?: break
+            try {
+                op()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     private fun runSelectorLoop() {
         while (running.get()) {
             try {
+                drainSelectorOps()
                 val ready = selector.select(2_000L)
                 if (!running.get()) break
+                drainSelectorOps()
                 if (ready > 0) {
                     val iter = selector.selectedKeys().iterator()
                     while (iter.hasNext()) {
@@ -166,6 +184,7 @@ class UdpForwarder(
 
     override fun close() {
         if (!running.compareAndSet(true, false)) return
+        pendingSelectorOps.clear()
         sessions.keys.toList().forEach(::closeSession)
         try {
             selector.wakeup()

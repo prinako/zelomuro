@@ -79,11 +79,14 @@ Still absent:
 - **Zero** new runtime Dart or Gradle dependencies added in M4 (encryption uses built-in `AndroidKeyStore` + `javax.crypto` AES-256-GCM; signature checks use built-in `java.security` `SHA256withECDSA`).
 - Lock-screen privacy enabled via `Notification.VISIBILITY_SECRET`; Recents/screenshot blocking available via `FLAG_SECURE`.
 
-### Milestone 5 check
+### Milestone 5 & corrective review check (2026-12-30)
 - Added `network_security_config.xml` (`cleartextTrafficPermitted="false"`, system CAs only).
 - Enabled R8 minification, resource shrinking, and `android.util.Log.v/d/i` stripping in release builds.
 - Added `tools/verify_release.sh` enforcing the exact 6-entry APK permission allowlist and forbidden-SDK check on every release build.
-- **Zero** new Android manifest permissions and **zero** new runtime dependencies added in M5.
+- Re-audited `pubspec.lock` (`fvm flutter pub deps --style=compact`) and Gradle `releaseRuntimeClasspath`:
+  - `pubspec.lock` contains only `sync_http 0.3.2` pulled exclusively by dev dependency `integration_test` → `flutter_driver` → `webdriver`. Zero runtime HTTP, Firebase, analytics, crashlytics, sentry, or `google_fonts` packages.
+  - `releaseRuntimeClasspath` returned zero matches for `firebase|analytics|crashlytics|sentry|okhttp|retrofit|ktor|com.google.android.gms|play-services|junit`.
+- **Zero** new Android manifest permissions and **zero** new runtime dependencies added in M5 or the corrective engineering pass.
 
 ## Bundled assets & fonts
 

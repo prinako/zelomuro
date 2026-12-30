@@ -12,8 +12,11 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
              activeNetwork: NetworkTransport.none,
              bytesIn: 0,
              bytesOut: 0,
+             bytesBlocked: 0,
              blockedCount: 0,
              allowedCount: 0,
+             unidentifiedCount: 0,
+             perAppAttributionSupported: true,
              loggingEnabled: false,
            );
 
@@ -51,8 +54,11 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
           activeNetwork: NetworkTransport.wifi,
           bytesIn: _status.bytesIn,
           bytesOut: _status.bytesOut,
+          bytesBlocked: _status.bytesBlocked,
           blockedCount: _status.blockedCount,
           allowedCount: _status.allowedCount,
+          unidentifiedCount: _status.unidentifiedCount,
+          perAppAttributionSupported: _status.perAppAttributionSupported,
           loggingEnabled: _status.loggingEnabled,
         ),
       );
@@ -69,8 +75,11 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
         activeNetwork: NetworkTransport.none,
         bytesIn: _status.bytesIn,
         bytesOut: _status.bytesOut,
+        bytesBlocked: _status.bytesBlocked,
         blockedCount: _status.blockedCount,
         allowedCount: _status.allowedCount,
+        unidentifiedCount: _status.unidentifiedCount,
+        perAppAttributionSupported: _status.perAppAttributionSupported,
         loggingEnabled: _status.loggingEnabled,
       ),
     );
@@ -101,8 +110,11 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
       activeNetwork: _status.activeNetwork,
       bytesIn: _status.bytesIn,
       bytesOut: _status.bytesOut,
+      bytesBlocked: _status.bytesBlocked,
       blockedCount: _status.blockedCount,
       allowedCount: _status.allowedCount,
+      unidentifiedCount: _status.unidentifiedCount,
+      perAppAttributionSupported: _status.perAppAttributionSupported,
       loggingEnabled: enabled,
       statusMessage: _status.statusMessage,
     );

@@ -281,8 +281,11 @@ data class FirewallStatusSnapshot (
   val activeNetwork: NetworkTransport,
   val bytesIn: Long,
   val bytesOut: Long,
+  val bytesBlocked: Long,
   val blockedCount: Long,
   val allowedCount: Long,
+  val unidentifiedCount: Long,
+  val perAppAttributionSupported: Boolean,
   val loggingEnabled: Boolean,
   val statusMessage: String? = null
 )
@@ -294,11 +297,14 @@ data class FirewallStatusSnapshot (
       val activeNetwork = pigeonVar_list[2] as NetworkTransport
       val bytesIn = pigeonVar_list[3] as Long
       val bytesOut = pigeonVar_list[4] as Long
-      val blockedCount = pigeonVar_list[5] as Long
-      val allowedCount = pigeonVar_list[6] as Long
-      val loggingEnabled = pigeonVar_list[7] as Boolean
-      val statusMessage = pigeonVar_list[8] as String?
-      return FirewallStatusSnapshot(state, activeSinceMs, activeNetwork, bytesIn, bytesOut, blockedCount, allowedCount, loggingEnabled, statusMessage)
+      val bytesBlocked = pigeonVar_list[5] as Long
+      val blockedCount = pigeonVar_list[6] as Long
+      val allowedCount = pigeonVar_list[7] as Long
+      val unidentifiedCount = pigeonVar_list[8] as Long
+      val perAppAttributionSupported = pigeonVar_list[9] as Boolean
+      val loggingEnabled = pigeonVar_list[10] as Boolean
+      val statusMessage = pigeonVar_list[11] as String?
+      return FirewallStatusSnapshot(state, activeSinceMs, activeNetwork, bytesIn, bytesOut, bytesBlocked, blockedCount, allowedCount, unidentifiedCount, perAppAttributionSupported, loggingEnabled, statusMessage)
     }
   }
   fun toList(): List<Any?> {
@@ -308,8 +314,11 @@ data class FirewallStatusSnapshot (
       activeNetwork,
       bytesIn,
       bytesOut,
+      bytesBlocked,
       blockedCount,
       allowedCount,
+      unidentifiedCount,
+      perAppAttributionSupported,
       loggingEnabled,
       statusMessage,
     )
@@ -322,7 +331,7 @@ data class FirewallStatusSnapshot (
       return true
     }
     val other = other as FirewallStatusSnapshot
-    return FirewallApiPigeonUtils.deepEquals(this.state, other.state) && FirewallApiPigeonUtils.deepEquals(this.activeSinceMs, other.activeSinceMs) && FirewallApiPigeonUtils.deepEquals(this.activeNetwork, other.activeNetwork) && FirewallApiPigeonUtils.deepEquals(this.bytesIn, other.bytesIn) && FirewallApiPigeonUtils.deepEquals(this.bytesOut, other.bytesOut) && FirewallApiPigeonUtils.deepEquals(this.blockedCount, other.blockedCount) && FirewallApiPigeonUtils.deepEquals(this.allowedCount, other.allowedCount) && FirewallApiPigeonUtils.deepEquals(this.loggingEnabled, other.loggingEnabled) && FirewallApiPigeonUtils.deepEquals(this.statusMessage, other.statusMessage)
+    return FirewallApiPigeonUtils.deepEquals(this.state, other.state) && FirewallApiPigeonUtils.deepEquals(this.activeSinceMs, other.activeSinceMs) && FirewallApiPigeonUtils.deepEquals(this.activeNetwork, other.activeNetwork) && FirewallApiPigeonUtils.deepEquals(this.bytesIn, other.bytesIn) && FirewallApiPigeonUtils.deepEquals(this.bytesOut, other.bytesOut) && FirewallApiPigeonUtils.deepEquals(this.bytesBlocked, other.bytesBlocked) && FirewallApiPigeonUtils.deepEquals(this.blockedCount, other.blockedCount) && FirewallApiPigeonUtils.deepEquals(this.allowedCount, other.allowedCount) && FirewallApiPigeonUtils.deepEquals(this.unidentifiedCount, other.unidentifiedCount) && FirewallApiPigeonUtils.deepEquals(this.perAppAttributionSupported, other.perAppAttributionSupported) && FirewallApiPigeonUtils.deepEquals(this.loggingEnabled, other.loggingEnabled) && FirewallApiPigeonUtils.deepEquals(this.statusMessage, other.statusMessage)
   }
 
   override fun hashCode(): Int {
@@ -332,14 +341,17 @@ data class FirewallStatusSnapshot (
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.activeNetwork)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.bytesIn)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.bytesOut)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.bytesBlocked)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.blockedCount)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.allowedCount)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.unidentifiedCount)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.perAppAttributionSupported)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.loggingEnabled)
     result = 31 * result + FirewallApiPigeonUtils.deepHash(this.statusMessage)
     return result
   }
   override fun toString(): String {
-    return "FirewallStatusSnapshot(state=$state, activeSinceMs=$activeSinceMs, activeNetwork=$activeNetwork, bytesIn=$bytesIn, bytesOut=$bytesOut, blockedCount=$blockedCount, allowedCount=$allowedCount, loggingEnabled=$loggingEnabled, statusMessage=$statusMessage)"
+    return "FirewallStatusSnapshot(state=$state, activeSinceMs=$activeSinceMs, activeNetwork=$activeNetwork, bytesIn=$bytesIn, bytesOut=$bytesOut, bytesBlocked=$bytesBlocked, blockedCount=$blockedCount, allowedCount=$allowedCount, unidentifiedCount=$unidentifiedCount, perAppAttributionSupported=$perAppAttributionSupported, loggingEnabled=$loggingEnabled, statusMessage=$statusMessage)"
   }
 }
 

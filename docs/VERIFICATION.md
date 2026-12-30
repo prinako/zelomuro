@@ -1,6 +1,34 @@
-# Verification Log (Milestones 0–5)
+# Verification Log (Milestones 0–5 + Corrective Engineering Review)
 
 Recorded on 2026-12-30 on Linux (`x86_64`), FVM `4.1.0`, Flutter `3.50.4` stable (Dart `3.14.4`), OpenJDK `17.0.21.1+2`, Android SDK `37.0.0`.
+
+## Corrective engineering & production-readiness review (automated results)
+
+| Command | Directory | Result |
+| :--- | :--- | :--- |
+| `fvm dart run pigeon --input pigeons/firewall_api.dart` | repo root | Passed — regenerated `firewall_api.g.dart` and `FirewallApi.g.kt` with `bytesBlocked`, `unidentifiedCount`, and `perAppAttributionSupported`. |
+| `fvm flutter gen-l10n` | repo root | Passed — generated EN and pt (`pt_BR`) localization classes. |
+| `fvm dart format --output=none --set-exit-if-changed lib test integration_test pigeons` | repo root | Passed — `Formatted 87 files (0 changed)`. |
+| `fvm flutter analyze` | repo root | Passed — `No issues found!`. |
+| `fvm flutter test` | repo root | Passed — `38/38` Flutter unit/widget tests (incl. `history_store_test` retention & JSON round-trip, `history_view_model_test` vault hydration / inactivity `pruneNow` / wipe reset, `firewall_view_model_test` traffic stats / API < 29 / `reloadFromHost`, `widget_test` API < 29 disabled switches & received/forwarded/blocked/attempted display). |
+| `./gradlew --quiet :app:testDebugUnitTest` | `android/` | Passed — `26/26` Kotlin JVM unit tests (`DnsNameParserTest` 4, `FirewallStateSerializerTest` 2, `FlowRingBufferTest` 2, `MonitoringGapTrackerTest` 2, `PacketParserTest` 3, `PolicyEngineTest` 4, `TrackerRuleMatcherTest` 4, `EncryptedVaultTest` 1, `RuleImportVerifierTest` 1, `StorageCryptoTest` 3), `0` failures, `0` skipped. |
+| `fvm flutter build apk --release` | repo root | Passed — R8 minified/shrunk `build/app/outputs/flutter-apk/app-release.apk` (`53.1MB`, `51M` on disk, `54.9s`). |
+| `sha256sum build/app/outputs/flutter-apk/app-release.apk` | repo root | `109d2d5b628c3c35fe462d52c559413dc48f72e40742285fc06edec58027c924`. |
+| `aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk` | repo root | Passed — exact 6-entry allowlist (`ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `INTERNET`, `POST_NOTIFICATIONS`, `online.prinako.zelomuro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`). |
+| `./gradlew --quiet :app:dependencies --configuration releaseRuntimeClasspath` | `android/` | Passed — zero matches for forbidden SDKs/networking libraries. |
+| `fvm flutter pub deps --style=compact` & `pubspec.lock` grep | repo root | Passed — only `sync_http 0.3.2` (dev-only via `integration_test`); zero runtime HTTP/Firebase/analytics/crashlytics/sentry/`google_fonts`. |
+| `./tools/sign_rules.sh` (`keygen` / `sign` / `verify`) | repo root | Passed — offline ECDSA P-256 round-trip using a temporary keypair (deleted afterward): `Verified OK`. |
+| Gradle wrapper Git tracking | repo root | `android/gradlew`, `android/gradlew.bat`, and `android/gradle/wrapper/gradle-wrapper.jar` removed from `android/.gitignore` (fixes CI failure from run `52833372470`). |
+
+### Physical-device verification still outstanding (NOT yet run)
+
+1. Interactive VPN consent, active IPv4/IPv6 TCP/UDP forwarding (including large uploads testing `OP_WRITE` backpressure & EDNS0 UDP/53 responses), and controlled test-app traffic blocking.
+2. Persisted firewall policy survival across process death, app restart, legitimate app update (`EXTRA_REPLACING == true`), and device reboot (with Always-On VPN enabled).
+3. Rule invalidation after uninstall & reinstall with changed `uid` / `firstInstallTime`.
+4. Android 8–9 (API 26–28) device or emulator check confirming disabled per-app switches and OS-limit notice.
+5. VPN revocation gap logging, Wi-Fi ↔ cellular handoffs, `setUnderlyingNetworks` transitions, and DNS `REFUSED` (`RCODE=5`) for `tracker.example` with allow-domain undo.
+6. Keystore-backed cold-restart persistence of encrypted preferences & history, inactivity expiry after resume, `FLAG_SECURE` Recents hiding, and full `Delete all stored data` wipe verification.
+7. Independent idle-vs-baseline network capture over 15+ minutes on an isolated lab network.
 
 ## Milestone 5 automated commands & results
 

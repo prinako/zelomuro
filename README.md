@@ -13,7 +13,8 @@ Zelomuro is an Android-first, local-only privacy application built with Flutter 
 - `android.permission.INTERNET` is used **solely** so the local `VpnService` can forward permitted app traffic over `protect()`ed sockets to its real destination; no third-party DNS is substituted and Zelomuro makes no independent requests.
 - No `QUERY_ALL_PACKAGES` permission (uses `<queries>` for launchable apps).
 - Android backups and device transfers are disabled (`allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml`).
-- All M1–M2 data (inventory, icon cache, firewall rules, counters, optional flow logs, theme, locale) stays in memory only.
+- Preferences, firewall policies, domain overrides, custom signed rules, and inventory history are stored in an AES-256-GCM encrypted vault (`AndroidKeyStore`-wrapped random DEK) with configurable retention, pause, and wipe-all. The optional 500-entry metadata flow log stays in memory only (off by default).
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs formatting, static analysis, Flutter tests, Kotlin JVM unit tests, R8 release APK build, exact 6-entry permission allowlist, forbidden-SDK dependency scan, and offline rule-signing verification.
 
 ## Repository layout
 

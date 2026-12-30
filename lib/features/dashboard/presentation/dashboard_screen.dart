@@ -132,10 +132,14 @@ class DashboardScreen extends ConsumerWidget {
                   SizedBox(
                     width: tileWidth,
                     child: MetricTile(
+                      key: const Key('dashboard_traffic_tile'),
                       label: l10n.dashboardMetricSessionTraffic,
-                      value: '${formatByteCount(status.bytesIn)} ↓',
+                      value: l10n.trafficStatsReceived(
+                        formatByteCount(status.bytesIn),
+                      ),
                       icon: Icons.swap_vert_outlined,
-                      subtitle: '${formatByteCount(status.bytesOut)} ↑',
+                      subtitle:
+                          '${l10n.trafficStatsForwarded(formatByteCount(status.bytesOut))} · ${l10n.trafficStatsBlocked(formatByteCount(status.bytesBlocked))} · ${l10n.trafficStatsAttempted(formatByteCount(status.bytesAttemptedOut))}',
                       badgeText: l10n.dashboardMetricLiveBadge,
                       badgeTone: StatusPillTone.neutral,
                       onTap: () => shellVm.selectTab(ShellTab.activity),
@@ -145,6 +149,23 @@ class DashboardScreen extends ConsumerWidget {
               );
             },
           ),
+          if (!status.perAppAttributionSupported) ...[
+            const SizedBox(height: ZelomuroSpacing.md),
+            CoverageNotice(
+              key: const Key('dashboard_unsupported_api_notice'),
+              icon: Icons.lock_outline,
+              title: l10n.fwUnsupportedApiTitle,
+              text: l10n.fwUnsupportedApiBody,
+            ),
+          ],
+          if (status.unidentifiedCount > 0) ...[
+            const SizedBox(height: ZelomuroSpacing.md),
+            CoverageNotice(
+              key: const Key('dashboard_unidentified_notice'),
+              icon: Icons.help_outline,
+              text: l10n.fwUnidentifiedTrafficNotice(status.unidentifiedCount),
+            ),
+          ],
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           ZeloCard(
             key: const Key('dashboard_tracker_card'),
