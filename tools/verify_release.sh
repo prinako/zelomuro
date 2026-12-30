@@ -5,23 +5,31 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+if [[ -n "${ZELOMURO_NO_FVM:-}" ]] || ! command -v fvm >/dev/null 2>&1; then
+  DART_CMD=(dart)
+  FLUTTER_CMD=(flutter)
+else
+  DART_CMD=(fvm dart)
+  FLUTTER_CMD=(fvm flutter)
+fi
+
 echo "==> 1/7 Formatting check"
-fvm dart format --output=none --set-exit-if-changed lib test integration_test pigeons
+"${DART_CMD[@]}" format --output=none --set-exit-if-changed lib test integration_test pigeons
 
 echo "==> 2/7 Static analysis"
-fvm flutter analyze
+"${FLUTTER_CMD[@]}" analyze
 
 echo "==> 3/7 Flutter unit & widget tests"
-fvm flutter test
+"${FLUTTER_CMD[@]}" test
 
 echo "==> 4/7 Kotlin JVM unit tests"
 (cd android && ./gradlew --quiet :app:testDebugUnitTest)
 
 echo "==> 5/7 Build release APK (R8 minified & shrunk)"
-fvm flutter build apk --release "$@"
+"${FLUTTER_CMD[@]}" build apk --release "$@"
 
 APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
-AAPT2_BIN="$(find "${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)"
+AAPT2_BIN="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)"
 if [[ -z "$AAPT2_BIN" ]]; then
   echo "ERROR: aapt2 not found under ANDROID_HOME/build-tools" >&2
   exit 1

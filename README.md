@@ -21,6 +21,7 @@ Zelomuro is an Android-first, local-only privacy application built with Flutter 
 .
 ├── AGENTS.md                 # Project rules, product identity, current status
 ├── README.md                 # This overview
+├── .github/workflows/ci.yml  # GitHub Actions CI build and privacy audit
 ├── .fvmrc                    # Pinned Flutter SDK (3.50.4 stable)
 ├── android/                  # Kotlin native code, manifests, adaptive icon, splash
 ├── assets/fonts/             # Bundled OFL fonts + license texts
@@ -28,6 +29,7 @@ Zelomuro is an Android-first, local-only privacy application built with Flutter 
 ├── lib/                      # Core, simulation, l10n, and feature modules
 ├── pigeons/                  # Pigeon schema for Flutter ↔ Kotlin boundary
 ├── test/                     # Unit and widget tests
+├── tools/                    # Release verification and offline rule-signing scripts
 └── docs/
     ├── ARCHITECTURE.md
     ├── DECISIONS.md
