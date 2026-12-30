@@ -116,6 +116,6 @@ Manifest property: `PROPERTY_SPECIAL_USE_FGS_SUBTYPE = "vpn"`.
 
 | Asset | File | Spec |
 | :--- | :--- | :--- |
-| App icon (512×512 PNG) | [icon_512x512.png](assets/icon_512x512.png) | 512×512, 32-bit PNG, no alpha |
+| App icon (512×512 PNG, Nano Banana) | [icon_512x512.png](assets/icon_512x512.png) | 512×512, 32-bit PNG (RGBA), generated via Nano Banana (`image-generator`) and resized via `ffmpeg` (`lanczos`) |
 | Feature graphic (1024×500 PNG) | [feature_graphic_1024x500.png](assets/feature_graphic_1024x500.png) | 1024×500 PNG |
-| Phone screenshots (min 2, max 8) | Capture fresh screenshots from physical device running the **signed release build** (Dashboard active/off, Apps permission review, Firewall rules, Activity timeline, Settings encrypted vault). | 16:9 or 9:16, 1080×1920–1080×2400 |
+| Phone screenshots (5 captured on Android 15 emulator) | [01_dashboard.png](assets/screenshots/01_dashboard.png), [02_apps.png](assets/screenshots/02_apps.png), [03_firewall.png](assets/screenshots/03_firewall.png), [04_activity.png](assets/screenshots/04_activity.png), [05_settings.png](assets/screenshots/05_settings.png) | 1080×1920 PNG (captured from debug-signed release APK on `Pixel_7_API_35`; optionally replace with physical-device captures from the signed production build before launch) |
