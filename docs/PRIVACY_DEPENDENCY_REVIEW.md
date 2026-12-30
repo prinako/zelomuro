@@ -2,7 +2,7 @@
 
 Reviewed on 2026-12-30 against actual `fvm flutter pub deps --style=compact`, `pubspec.lock`, `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`, `aapt2 dump permissions`, and the merged release `AndroidManifest.xml`.
 
-## Direct Dart dependencies (`app/pubspec.yaml`)
+## Direct Dart dependencies (`pubspec.yaml`)
 
 ### Runtime dependencies
 | Package | Resolved Version | Purpose | Privacy Assessment |
@@ -23,7 +23,7 @@ Reviewed on 2026-12-30 against actual `fvm flutter pub deps --style=compact`, `p
 
 ## Transitive Dart package review
 
-Keyword scan against `app/pubspec.lock`:
+Keyword scan against `pubspec.lock`:
 ```bash
 grep -niE "firebase|analytics|crashlytics|sentry|google_fonts|http" pubspec.lock
 ```

@@ -22,13 +22,12 @@ Zelomuro is an Android-first, local-only privacy application built with Flutter 
 ├── AGENTS.md                 # Project rules, product identity, current status
 ├── README.md                 # This overview
 ├── .fvmrc                    # Pinned Flutter SDK (3.50.4 stable)
-├── app/                      # Flutter application (online.prinako.zelomuro)
-│   ├── android/              # Kotlin native code, manifests, adaptive icon, splash
-│   ├── assets/fonts/         # Bundled OFL fonts + license texts
-│   ├── integration_test/     # On-device / emulator integration test
-│   ├── lib/                  # Core, simulation, l10n, and feature modules
-│   ├── pigeons/              # Pigeon schema for Flutter ↔ Kotlin boundary
-│   └── test/                 # Unit and widget tests
+├── android/                  # Kotlin native code, manifests, adaptive icon, splash
+├── assets/fonts/             # Bundled OFL fonts + license texts
+├── integration_test/         # On-device / emulator integration test
+├── lib/                      # Core, simulation, l10n, and feature modules
+├── pigeons/                  # Pigeon schema for Flutter ↔ Kotlin boundary
+├── test/                     # Unit and widget tests
 └── docs/
     ├── ARCHITECTURE.md
     ├── DECISIONS.md
@@ -42,7 +41,7 @@ Zelomuro is an Android-first, local-only privacy application built with Flutter 
 
 ## Development commands
 
-From `app/` (using FVM 4.1.0 / Flutter 3.50.4):
+From the repository root (using FVM 4.1.0 / Flutter 3.50.4):
 
 ```bash
 fvm dart run pigeon --input pigeons/inventory_api.dart
@@ -55,7 +54,7 @@ fvm flutter build apk --release
 
 ## License
 
-Project license: **undecided** (no root `LICENSE` file yet). Bundled fonts are licensed under SIL Open Font License 1.1 (see `app/assets/fonts/*/OFL.txt` and the in-app **About → Open-source & font licenses** page).
+Project license: **undecided** (no root `LICENSE` file yet). Bundled fonts are licensed under SIL Open Font License 1.1 (see `assets/fonts/*/OFL.txt` and the in-app **About → Open-source & font licenses** page).
 
 ## Website reference
 

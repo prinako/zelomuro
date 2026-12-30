@@ -42,6 +42,11 @@
 - **Decision**: Initialize a local Git repository with no remote and no push. Do not add a root `LICENSE` file while the owner's license choice remains undecided; include only the font OFL license texts.
 
 ## ADR-012: Release Registrant Workaround for `integration_test` (Flutter 3.50.4)
-- **Decision**: Strip `dev.flutter.plugins.integration_test.IntegrationTestPlugin` from a release-only copy of `GeneratedPluginRegistrant.java` during `compileReleaseJavaWithJavac` in `app/android/app/build.gradle.kts`.
+- **Decision**: Strip `dev.flutter.plugins.integration_test.IntegrationTestPlugin` from a release-only copy of `GeneratedPluginRegistrant.java` during `compileReleaseJavaWithJavac` in `android/app/build.gradle.kts`.
 - **Context**: In Flutter 3.50.4, `flutter_tools` writes `dev_dependency` plugins (`integration_test`) into `src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java`, while `PluginHandler.kt` intentionally omits `dev_dependency` plugins from the `release` classpath, breaking `assembleRelease`.
 - **Consequence**: Debug, profile, and `integration_test` builds remain untouched; release builds exclude `integration_test` while preserving any future runtime plugins. Re-check and remove this workaround once Flutter fixes registrant generation upstream.
+
+## ADR-013: Flatten Flutter Project to Repository Root
+- **Decision**: Move the Flutter project from `app/` directly to the repository root (`./`), keeping documentation in `docs/`.
+- **Context**: Simplifies running `fvm flutter` commands and matches the standard single-app Flutter repository layout requested by the owner.
+- **Consequence**: `app/.gitignore` is merged into root `.gitignore`, boilerplate `app/README.md` is removed, and all docs reference root-relative paths.
