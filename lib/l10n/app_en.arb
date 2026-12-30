@@ -38,9 +38,9 @@
   "onboardingTitle1": "See what apps can access",
   "onboardingBody1": "Zelomuro reviews installed apps visible in this profile and shows requested versus granted permissions for camera, microphone, contacts, photos, and location.",
   "onboardingTitle2": "Everything stays on this device",
-  "onboardingBody2": "No account, no cloud, no telemetry, and no INTERNET permission in the inventory release build. In this first slice, all app data stays in memory only.",
+  "onboardingBody2": "No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Rules and optional flow logs stay in memory only.",
   "onboardingTitle3": "Honest about limits",
-  "onboardingBody3": "A permission grant does not prove use. The local firewall is not active yet, and any prototype network figures are clearly labeled as simulated.",
+  "onboardingBody3": "A permission grant does not prove use. Permitted apps can still send data, and blocking a connection cannot undo earlier sharing.",
   "onboardingStepSemantics": "Step {current} of {total}",
   "@onboardingStepSemantics": {
     "placeholders": {
@@ -222,5 +222,94 @@
   "simEventPermTitle": "Location grant changed between scans",
   "simEventPermSub": "VeloMap (example) · 3h ago",
   "simEventAllowedTitle": "Allowed api.weather.example (HTTPS)",
-  "simEventAllowedSub": "SkyBrief (example) · 4h ago"
+  "simEventAllowedSub": "SkyBrief (example) · 4h ago",
+
+  "fwStateStopped": "Firewall off",
+  "fwStateStarting": "Starting firewall…",
+  "fwStateActive": "Local VPN active",
+  "fwStateStopping": "Stopping firewall…",
+  "fwStateRevoked": "VPN permission revoked",
+  "fwStateError": "Firewall error",
+  "fwHeroActiveSubtitle": "Filtering traffic locally via Android VpnService",
+  "fwHeroStoppedSubtitle": "No traffic is being filtered right now",
+  "fwHeroRevokedSubtitle": "Another VPN or Android settings stopped the tunnel",
+  "fwHeroErrorSubtitle": "Could not establish the local VPN interface",
+  "fwHeroStartingSubtitle": "Establishing local VPN interface…",
+  "fwHeroStoppingSubtitle": "Closing local VPN interface…",
+  "fwStartAction": "Enable firewall",
+  "fwStopAction": "Stop firewall",
+  "fwActiveRulesCount": "{count, plural, =0{No apps blocked} =1{1 app blocked} other{{count} apps blocked}}",
+  "@fwActiveRulesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "fwNetworkLabel": "Network: {network}",
+  "@fwNetworkLabel": {
+    "placeholders": {
+      "network": {"type": "String"}
+    }
+  },
+  "fwNetworkWifi": "Wi-Fi",
+  "fwNetworkCellular": "Cellular",
+  "fwNetworkOther": "Other",
+  "fwNetworkNone": "Offline",
+  "fwPermissionDenied": "VPN permission was not granted. The firewall remains off.",
+  "fwStartFailed": "Could not start the local firewall on this device.",
+  "fwConsentTitle": "Enable local VPN firewall?",
+  "fwConsentBody1": "Zelomuro creates a local-only Android VpnService tunnel on this device to filter outbound connections under your rules. No traffic is sent to any developer server or third-party DNS.",
+  "fwConsentBody2": "Android allows only one active VPN per profile. Starting Zelomuro will disconnect another VPN app.",
+  "fwConsentBody3": "Permitted apps can still send data to their destinations. Blocking a connection cannot undo earlier data sharing. Encrypted DNS and shared IPs limit domain identification.",
+  "fwConsentConfirm": "Continue",
+  "fwRulesTitle": "Per-app access rules",
+  "fwRulesInMemoryNote": "Rules stay in memory only in milestone 2 and reset when the app restarts or if an app is reinstalled.",
+  "fwRuleAllowed": "Allowed",
+  "fwRuleBlocked": "Blocked",
+  "fwRuleToggleTooltip": "Allow or block network access for {appName}",
+  "@fwRuleToggleTooltip": {
+    "placeholders": {
+      "appName": {"type": "String"}
+    }
+  },
+  "fwSelfExcludedNote": "Zelomuro itself is excluded from the VPN tunnel to prevent routing loops.",
+  "fwTrackersMetricTitle": "Tracker lists",
+  "fwTrackersMetricUnavailable": "Milestone 3",
+
+  "flowLogTitle": "Live flow log (optional)",
+  "flowLogEnable": "Record connection metadata",
+  "flowLogEnableSub": "Off by default. Keeps up to 500 entries in memory only — never packet payloads.",
+  "flowLogClear": "Clear log",
+  "flowLogDisabledState": "Flow logging is off",
+  "flowLogDisabledSub": "Turn on recording above to inspect connection metadata while the firewall is active.",
+  "flowLogEmptyState": "No flows recorded yet",
+  "flowLogEmptySub": "Start the firewall and generate network activity to inspect observed metadata here.",
+  "flowLogFilterAll": "All",
+  "flowLogFilterAllowed": "Allowed",
+  "flowLogFilterBlocked": "Blocked",
+  "flowLogFilterUnknown": "Unknown UID",
+  "flowAttributionUnknown": "Unknown UID",
+  "flowAttributionShared": "Shared UID ({count} apps)",
+  "@flowAttributionShared": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "flowAttributionUnsupported": "OS limit (API < 29)",
+  "flowLogHistoryLimitNote": "Persistent searchable history, permission-change timelines, and rule alerts arrive in milestones 3–4.",
+  "flowReasonUserBlock": "Blocked by your rule",
+  "flowReasonSharedBlock": "Blocked (shared UID rule)",
+  "flowReasonDefaultAllow": "Allowed by default",
+  "flowReasonUnknownAllow": "Allowed (unknown UID)",
+  "flowReasonSharedAllow": "Allowed (shared UID)",
+  "flowReasonApiLimit": "Allowed (OS attribution limit)",
+  "flowReasonReinstallReset": "Allowed (rule cleared on reinstall)",
+  "flowDomainUnavailable": "Domain not observable (encrypted DNS or direct IP)",
+  "dashboardMetricAllowed": "Allowed flows",
+  "dashboardMetricSessionTraffic": "Session traffic",
+  "dashboardMetricLiveBadge": "Live session",
+  "dashboardFirewallBodyOff": "Turn on the local Android VpnService firewall to enforce per-app rules. Zelomuro never reports active protection when the tunnel is down.",
+  "dashboardFirewallBodyOn": "Outbound connections are filtered locally using your system DNS. Permitted apps can still send data to their destinations.",
+  "privacyBodyNoNetworkM2": "Milestone 2 adds android.permission.INTERNET solely so the local VpnService can forward permitted app traffic via protected sockets to its intended destination. Zelomuro itself makes no independent requests, has no backend, and substitutes no third-party DNS.",
+  "privacyBodyInMemoryM2": "Firewall rules, byte counters, optional flow logs (max 500 entries, off by default), app inventory, icon cache, theme, and language live strictly in memory. Android backups and device transfers are disabled.",
+  "settingsPrivacyStatementSubM2": "No backend, no telemetry, local-only VPN forwarding"
 }

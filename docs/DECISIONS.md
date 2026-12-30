@@ -50,3 +50,12 @@
 - **Decision**: Move the Flutter project from `app/` directly to the repository root (`./`), keeping documentation in `docs/`.
 - **Context**: Simplifies running `fvm flutter` commands and matches the standard single-app Flutter repository layout requested by the owner.
 - **Consequence**: `app/.gitignore` is merged into root `.gitignore`, boilerplate `app/README.md` is removed, and all docs reference root-relative paths.
+
+## ADR-014: Pure Kotlin NIO Local Firewall (`VpnService`) & Optional Flow Log
+- **Decision**: Implement Milestone 2's local firewall using pure Kotlin NIO (`Selector`, `SocketChannel`, `DatagramChannel`, `VpnService.protect()`) inside `ZelomuroVpnService` (`foregroundServiceType="specialUse"`, subtype `"vpn"`). Exclude only Zelomuro itself; enforce deny rules inside the tunnel (TCP RST / UDP drop). Preserve active network DNS servers from `LinkProperties.dnsServers`. Keep rules and the optional 500-entry flow log (OFF by default) strictly in memory.
+- **Context**: Avoids native C/Rust complexity until profiling justifies it, prevents VPN-exclusion bypasses, guarantees no third-party DNS substitution, and obeys Android 14–15 foreground service rules.
+- **Consequence**: Adds `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, and `POST_NOTIFICATIONS` permissions (`QUERY_ALL_PACKAGES` remains absent). Unknown UIDs default to Allow and are flagged explicitly. Per-app rules bind to `(packageName, uid, firstInstallTime)` to avoid carryover across reinstalls.
+
+## ADR-015: JUnit JVM Test Dependency Only
+- **Decision**: Add `testImplementation("junit:junit:4.13.2")` in `android/app/build.gradle.kts` to unit-test `PacketParser`, `DnsNameParser`, `PolicyEngine`, and `FlowRingBuffer` directly on the JVM.
+- **Consequence**: Zero impact on the release APK classpath or permissions.

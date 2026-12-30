@@ -57,3 +57,11 @@ A single `HomeShell` uses Material 3 `NavigationBar` + `IndexedStack` for the fi
 | `openPrivacySettings()` | Launches `Settings.ACTION_PRIVACY_SETTINGS`, falling back to `Settings.ACTION_SETTINGS`. Returns `unavailable` on `ActivityNotFoundException` or `SecurityException`. |
 
 Third-party apps have no supported public intent to open Android's Privacy Dashboard directly (`ACTION_VIEW_PERMISSION_USAGE` requires the system permission `START_VIEW_PERMISSION_USAGE`), so the UI opens privacy settings and shows step-by-step guidance.
+
+## Local VPN Firewall (Milestone 2)
+
+`pigeons/firewall_api.dart` defines `FirewallHostApi` and `FirewallFlutterApi` bridging Flutter (`FirewallViewModel`) to Kotlin (`online.prinako.zelomuro.firewall`):
+
+- **Pure-Kotlin engines** (unit-tested on JVM via JUnit): `PacketParser` (IPv4/IPv6 + TCP/UDP headers, checksums, TCP `RST`), `DnsNameParser` (read-only UDP/53 QNAME with loop guard), `PolicyEngine` (thread-safe per-app rules bound to `(packageName, uid, firstInstallTime)` + atomic counters), and `FlowRingBuffer` (optional 500-entry in-memory metadata log, OFF by default).
+- **Android runtime**: `UidResolver` (`ConnectivityManager.getConnectionOwnerUid` on API 29+, explicit `sharedUid` / `unknown` / `unsupportedApi`), `UdpForwarder` & `TcpForwarder` (non-blocking NIO `Selector` over `VpnService.protect()`ed sockets with session caps & idle timeouts), `ZelomuroVpnService` (`foregroundServiceType="specialUse"`, subtype `"vpn"`, system DNS preserved from `LinkProperties.dnsServers`, self-only exclusion, `onRevoke()` immediate teardown, package broadcast invalidation), and `FirewallController`.
+- **Truthful state**: Emerald/protected styling is rendered **only** when `VpnTunnelState.active` is reported after `VpnService.Builder.establish()` succeeds.

@@ -4,26 +4,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zelomuro/app.dart';
 import 'package:zelomuro/core/settings/app_preferences_view_model.dart';
 import 'package:zelomuro/core/theme/status_colors.dart';
-import 'package:zelomuro/core/widgets/simulated_banner.dart';
-import 'package:zelomuro/features/activity/presentation/activity_screen.dart';
 import 'package:zelomuro/features/apps/presentation/apps_screen.dart';
 import 'package:zelomuro/features/apps/presentation/apps_view_model.dart';
-import 'package:zelomuro/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:zelomuro/features/firewall/data/pigeon/firewall_api.g.dart';
 import 'package:zelomuro/features/firewall/presentation/firewall_screen.dart';
+import 'package:zelomuro/features/firewall/presentation/firewall_view_model.dart';
 import 'package:zelomuro/features/settings/presentation/settings_screen.dart';
 
+import 'helpers/fake_firewall_data_source.dart';
 import 'helpers/fake_inventory_data_source.dart';
 
 Widget _buildTestApp({
   ThemeMode themeMode = ThemeMode.dark,
   Locale? locale,
   bool showOnboarding = false,
-  FakeInventoryDataSource? dataSource,
+  FakeInventoryDataSource? inventoryDataSource,
+  FakeFirewallDataSource? firewallDataSource,
 }) {
-  final fake = dataSource ?? FakeInventoryDataSource();
+  final fakeInv = inventoryDataSource ?? FakeInventoryDataSource();
+  final fakeFw = firewallDataSource ?? FakeFirewallDataSource();
   return ProviderScope(
     overrides: [
-      inventoryDataSourceProvider.overrideWithValue(fake),
+      inventoryDataSourceProvider.overrideWithValue(fakeInv),
+      firewallDataSourceProvider.overrideWithValue(fakeFw),
       appPreferencesProvider.overrideWith(
         () => _FixedPrefsViewModel(
           AppPreferences(themeMode: themeMode, locale: locale),
@@ -74,7 +77,7 @@ void main() {
     await tester.tap(find.text('Firewall'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byKey(const Key('firewall_simulated_banner')),
+      find.text('Alpha Notes'),
       200,
       scrollable: find
           .descendant(
@@ -83,11 +86,11 @@ void main() {
           )
           .first,
     );
-    expect(find.byKey(const Key('firewall_simulated_banner')), findsOneWidget);
+    expect(find.text('Alpha Notes'), findsOneWidget);
 
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('activity_simulated_banner')), findsOneWidget);
+    expect(find.byKey(const Key('flow_log_toggle')), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -104,86 +107,63 @@ void main() {
     expect(find.text('About Zelomuro'), findsOneWidget);
   });
 
-  testWidgets('protection hero never reports active protection or emerald', (
+  testWidgets('protection hero uses emerald ONLY when VPN tunnel is active', (
     tester,
   ) async {
-    await tester.pumpWidget(_buildTestApp(themeMode: ThemeMode.dark));
+    final fw = FakeFirewallDataSource();
+    await tester.pumpWidget(
+      _buildTestApp(themeMode: ThemeMode.dark, firewallDataSource: fw),
+    );
     await tester.pumpAndSettle();
 
     final hero = find.byKey(const Key('dashboard_protection_hero'));
     expect(hero, findsOneWidget);
     expect(
-      find.descendant(of: hero, matching: find.text('Protection unavailable')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: hero, matching: find.textContaining('Active')),
-      findsNothing,
+      find.descendant(of: hero, matching: find.text('Firewall off')),
+      findsWidgets,
     );
 
-    // Enable button must stay disabled.
-    final button = tester.widget<FilledButton>(
-      find.descendant(of: hero, matching: find.byType(FilledButton)),
-    );
-    expect(button.onPressed, isNull);
-
-    // Hero background must not use protected/emerald container color.
-    final heroMaterial = tester.widget<Material>(
+    Material heroMaterial() => tester.widget<Material>(
       find.descendant(of: hero, matching: find.byType(Material)).first,
     );
-    expect(heroMaterial.color, isNot(ZelomuroStatusColors.dark.protected));
     expect(
-      heroMaterial.color,
+      heroMaterial().color,
       isNot(ZelomuroStatusColors.dark.protectedContainer),
     );
-  });
 
-  testWidgets('simulated banner is present on Dashboard, Firewall, Activity', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildTestApp());
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('dashboard_simulated_banner')),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(DashboardScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+    // Tap Enable firewall -> consent dialog must appear first.
+    await tester.tap(
+      find.descendant(of: hero, matching: find.text('Enable firewall')),
     );
-    expect(find.byType(SimulatedBanner), findsAtLeastNWidgets(1));
-    expect(find.byKey(const Key('dashboard_simulated_banner')), findsOneWidget);
-
-    await tester.tap(find.text('Firewall'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('firewall_simulated_banner')),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(FirewallScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(find.byKey(const Key('firewall_simulated_banner')), findsOneWidget);
+    expect(find.text('Enable local VPN firewall?'), findsOneWidget);
 
-    await tester.tap(find.text('Activity'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('activity_simulated_banner')),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ActivityScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+    expect(fw.startCalls, 1);
+    expect(heroMaterial().color, ZelomuroStatusColors.dark.protectedContainer);
+
+    // Revoking VPN immediately removes emerald active state.
+    fw.emitStatus(
+      FirewallStatusSnapshot(
+        state: VpnTunnelState.revoked,
+        activeNetwork: NetworkTransport.none,
+        bytesIn: 0,
+        bytesOut: 0,
+        blockedCount: 0,
+        allowedCount: 0,
+        loggingEnabled: false,
+      ),
     );
-    expect(find.byKey(const Key('activity_simulated_banner')), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      heroMaterial().color,
+      isNot(ZelomuroStatusColors.dark.protectedContainer),
+    );
+    expect(
+      find.descendant(of: hero, matching: find.text('VPN permission revoked')),
+      findsWidgets,
+    );
   });
 
   testWidgets('renders Brazilian Portuguese copy accurately', (tester) async {
@@ -196,7 +176,7 @@ void main() {
     await tester.tap(find.text('Pular'));
     await tester.pumpAndSettle();
     expect(find.text('Início'), findsOneWidget);
-    expect(find.text('Proteção indisponível'), findsOneWidget);
+    expect(find.text('Firewall desligado'), findsWidgets);
     expect(find.text('Ajustes'), findsOneWidget);
   });
 

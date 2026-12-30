@@ -73,7 +73,7 @@ Read existing instructions, inspect the working tree and summarize current imple
 
 ## Current status & decisions (updated 2026-12-30)
 
-- **Milestone status**: M0 (project initialization & 5-destination UI prototype) and M1 (in-memory installed app inventory & permission review) are implemented at the repository root. Firewall (`VpnService`), live traffic analysis, and persistent history (M2–M4) are **not implemented yet**.
+- **Milestone status**: M0 (project initialization & UI baseline), M1 (in-memory installed app inventory & permission review), and M2 (in-memory local `VpnService` firewall & optional flow log) are implemented at the repository root. Rule-based tracker lists, persistent history, and encrypted storage (M3–M4) are **not implemented yet**.
 - **Toolchain**: Git remote `origin` (`https://github.com/prinako/zelomuro.git`) on `main` (do not push without authorization). FVM `4.1.0` pins Flutter `3.50.4` stable (Dart `3.14.4`) via `.fvmrc`. Android `minSdk = 26`, `applicationId` and `namespace` are `online.prinako.zelomuro`, launcher label is `Zelomuro`.
 - **Architecture & state**: MVVM with Clean Architecture in Flutter using `flutter_riverpod` (`3.5.0`) and `material_ui` (Flutter 3.50.4 default Material package). Native Kotlin bridge uses Pigeon `32.0.0` (`pigeons/inventory_api.dart`).
 - **Design & contrast**: Dashboard baseline follows Stitch Concept 1 ("Sentinel Shield") from project `13215457562896242928` (archived in `docs/design/DESIGN.md`, renamed from "Aegis On-Device" to Zelomuro). Dark mode uses `#3B82F6` primary / `#10B981` protected / `#0B1120` background; light mode uses `#005AC2` primary / `#006C49` protected for WCAG AA text contrast. Fonts (`Metrophobic`, `Geist`, `GeistMono`) are bundled locally under SIL OFL 1.1.

@@ -12,8 +12,8 @@ class PrivacyScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final items = [
       (Icons.cloud_off_outlined, l10n.privacyBodyNoCloud),
-      (Icons.wifi_off_outlined, l10n.privacyBodyNoNetwork),
-      (Icons.memory_outlined, l10n.privacyBodyInMemory),
+      (Icons.vpn_lock_outlined, l10n.privacyBodyNoNetworkM2),
+      (Icons.memory_outlined, l10n.privacyBodyInMemoryM2),
       (Icons.visibility_off_outlined, l10n.privacyBodyLimits),
     ];
 

@@ -1,0 +1,126 @@
+import '../domain/entities/firewall_models.dart';
+import '../domain/repositories/firewall_repository.dart';
+import 'firewall_platform_data_source.dart';
+import 'pigeon/firewall_api.g.dart';
+
+class FirewallRepositoryImpl implements FirewallRepository {
+  FirewallRepositoryImpl(this._dataSource);
+
+  final FirewallPlatformDataSource _dataSource;
+
+  @override
+  Future<FirewallStatus> getStatus() async {
+    return _mapStatus(await _dataSource.getStatus());
+  }
+
+  @override
+  Future<FirewallStartOutcome> startFirewall() async {
+    return switch (await _dataSource.startFirewall()) {
+      FirewallStartResult.started => FirewallStartOutcome.started,
+      FirewallStartResult.permissionDenied =>
+        FirewallStartOutcome.permissionDenied,
+      FirewallStartResult.alreadyActive => FirewallStartOutcome.alreadyActive,
+      FirewallStartResult.failed => FirewallStartOutcome.failed,
+    };
+  }
+
+  @override
+  Future<void> stopFirewall() => _dataSource.stopFirewall();
+
+  @override
+  Future<void> setAppRule(String packageName, FirewallPolicyAction action) {
+    return _dataSource.setAppRule(
+      packageName,
+      action == FirewallPolicyAction.block
+          ? FirewallAction.block
+          : FirewallAction.allow,
+    );
+  }
+
+  @override
+  Future<Map<String, FirewallPolicyAction>> getRules() async {
+    final entries = await _dataSource.getRules();
+    return {
+      for (final entry in entries)
+        entry.packageName: entry.action == FirewallAction.block
+            ? FirewallPolicyAction.block
+            : FirewallPolicyAction.allow,
+    };
+  }
+
+  @override
+  Future<void> setFlowLoggingEnabled(bool enabled) =>
+      _dataSource.setFlowLoggingEnabled(enabled);
+
+  @override
+  Future<List<TrafficFlow>> getRecentFlows({int limit = 200}) async {
+    final records = await _dataSource.getRecentFlows(limit);
+    return records.map(_mapFlow).toList(growable: false);
+  }
+
+  @override
+  Future<void> clearFlows() => _dataSource.clearFlows();
+
+  @override
+  void listenStatusChanges(void Function(FirewallStatus status) onStatus) {
+    _dataSource.setStatusListener((snapshot) => onStatus(_mapStatus(snapshot)));
+  }
+
+  @override
+  void stopListening() {
+    _dataSource.setStatusListener(null);
+  }
+
+  FirewallStatus _mapStatus(FirewallStatusSnapshot snap) {
+    return FirewallStatus(
+      state: switch (snap.state) {
+        VpnTunnelState.stopped => FirewallTunnelState.stopped,
+        VpnTunnelState.starting => FirewallTunnelState.starting,
+        VpnTunnelState.active => FirewallTunnelState.active,
+        VpnTunnelState.stopping => FirewallTunnelState.stopping,
+        VpnTunnelState.revoked => FirewallTunnelState.revoked,
+        VpnTunnelState.error => FirewallTunnelState.error,
+      },
+      activeSince: snap.activeSinceMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(snap.activeSinceMs!)
+          : null,
+      activeNetwork: switch (snap.activeNetwork) {
+        NetworkTransport.wifi => TransportKind.wifi,
+        NetworkTransport.cellular => TransportKind.cellular,
+        NetworkTransport.other => TransportKind.other,
+        NetworkTransport.none => TransportKind.none,
+      },
+      bytesIn: snap.bytesIn,
+      bytesOut: snap.bytesOut,
+      blockedCount: snap.blockedCount,
+      allowedCount: snap.allowedCount,
+      loggingEnabled: snap.loggingEnabled,
+      statusMessage: snap.statusMessage,
+    );
+  }
+
+  TrafficFlow _mapFlow(TrafficFlowRecord record) {
+    return TrafficFlow(
+      timestamp: DateTime.fromMillisecondsSinceEpoch(record.timestampMs),
+      attribution: switch (record.attribution) {
+        FlowAttributionKind.app => AttributionKind.app,
+        FlowAttributionKind.sharedUid => AttributionKind.sharedUid,
+        FlowAttributionKind.unknown => AttributionKind.unknown,
+        FlowAttributionKind.unsupportedApi => AttributionKind.unsupportedApi,
+      },
+      packageName: record.packageName,
+      appLabel: record.appLabel,
+      sharedPackages: List<String>.unmodifiable(record.sharedPackages),
+      destinationIp: record.destinationIp,
+      destinationPort: record.destinationPort,
+      protocol: record.protocol,
+      domain: record.domain,
+      bytesOut: record.bytesOut,
+      bytesIn: record.bytesIn,
+      action: record.action == FirewallAction.block
+          ? FirewallPolicyAction.block
+          : FirewallPolicyAction.allow,
+      reason: record.reason,
+    );
+  }
+}

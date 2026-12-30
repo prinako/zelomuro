@@ -48,6 +48,11 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // JVM unit-test dependency only (never bundled into release APK).
+    testImplementation("junit:junit:4.13.2")
+}
+
 // Workaround for Flutter 3.50.4: GeneratedPluginRegistrant.java in src/main/java
 // includes dev_dependency plugins (integration_test), which Flutter's Gradle plugin
 // intentionally excludes from release builds. Strip integration_test from the

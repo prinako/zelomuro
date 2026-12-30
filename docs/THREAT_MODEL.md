@@ -2,7 +2,7 @@
 
 ## Scope
 
-This threat model covers Zelomuro `0.1.0+1`: the local-only, in-memory installed app inventory and permission review build. Future firewall (`VpnService`), rule import, and encrypted persistence threats are noted as planned controls for M2–M4.
+This threat model covers Zelomuro `0.1.0+1` through **Milestone 2**: the local-only, in-memory installed app inventory, permission review, and `android.net.VpnService` local firewall with an optional 500-entry metadata flow log. Encrypted persistence and local rule imports (M3–M4) will extend this document before those features begin.
 
 ## Assets
 
@@ -38,6 +38,18 @@ This threat model covers Zelomuro `0.1.0+1`: the local-only, in-memory installed
 | Information Disclosure | I | Inventory leaks over network | No `INTERNET` permission in release manifest; no backend; bundled fonts only. | None from Zelomuro itself in release builds. |
 | Denial of Service | D | Large installed app count or oversized icon drawable freezes UI or OOMs | `loadInventory()` runs on a single-thread executor off the main thread; `loadAppIcon()` clamps size to `24..256` and catches `OutOfMemoryError`; Dart icon cache is LRU-bounded to 128 entries. | Very large icon drawables could still fail to decode gracefully (fallback initial shown). |
 | Elevation of Privilege | E | Over-privileged manifest (`QUERY_ALL_PACKAGES`, `INTERNET`, exported components) | Only `MainActivity` is exported (required launcher activity); `<queries>` uses `MAIN`/`LAUNCHER` + `PROCESS_TEXT`; no dangerous or network permissions requested. | `<queries>` intentionally exposes launcher-visible apps; non-launcher/hidden system apps may not appear (disclosed via coverage notice). |
+
+## M2 Firewall Threats & Mitigations
+
+| Threat | Category | Scenario | Mitigation in M2 | Residual Risk |
+| :--- | :--- | :--- | :--- | :--- |
+| Routing Loop / Self-DoS | D | Zelomuro's own upstream sockets get routed back into the TUN interface | `addDisallowedApplication(packageName)` excludes Zelomuro itself AND every upstream channel calls `vpnService.protect(socket)` before connecting. | Low. |
+| False Protection Status / Revocation | S | Another VPN app or Android Settings revokes the tunnel while UI still shows green/active | `ZelomuroVpnService.onRevoke()` immediately tears down forwarders/TUN and emits `VpnTunnelState.REVOKED`; UI uses emerald **only** when `state == active`. | Brief unprotected interval exists whenever a VPN is revoked or restarting — disclosed honestly. |
+| UID Reuse / Reinstall Carryover | T/R | User blocks App A, uninstalls it, Android reuses its UID for App B or reinstall | `PolicyEngine` binds rules to `(packageName, uid, firstInstallTime)` and `BroadcastReceiver` clears rules on `ACTION_PACKAGE_REMOVED` / `REPLACED` / `ADDED`. | Low. |
+| Resource Exhaustion (DoS) | D | App opens thousands of sockets or sends malformed DNS compression loops | `UdpForwarder`/`TcpForwarder` cap sessions at 128 each with 30s/60s idle timeouts; `DnsNameParser` caps pointer jumps at 16 and strictly bounds-checks offsets. | Very high throughput workloads may evict oldest sessions (profiling candidate for Rust later). |
+| Misattribution / Guessed Domains | R | Encrypted DNS (DoT/DoH), shared UID, or API < 29 prevents attribution | `UidResolver` explicitly reports `unknown`, `sharedUid`, or `unsupportedApi` (never guesses from IP). Domains extracted only from cleartext UDP/53 queries; never guessed from shared IPs. | Expected OS/protocol limitation. |
+| Unintended Telemetry via `INTERNET` | I | Adding `INTERNET` for VPN forwarding enables accidental app-initiated traffic | Zero HTTP/analytics/Firebase/Play Services dependencies; bundled fonts only; all sockets created strictly inside `UdpForwarder`/`TcpForwarder` in response to TUN packets. | Must be independently verified with packet capture against a device baseline (M5). |
+| Payload Disclosure | I | Sensitive packet contents stored or leaked | Zero packet payload storage; optional flow log (OFF by default) records metadata only in a 500-entry in-memory ring buffer; clearable anytime; backups disabled. | In-memory inspection on rooted devices is out of scope. |
 
 ## Residual Risks & Honest Limits
 

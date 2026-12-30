@@ -54,21 +54,21 @@ Unique runtime artifact families shipped in release:
 
 No advertising SDKs, no Google Play Services, no Firebase, no crash reporters, no HTTP client libraries.
 
-## Merged release manifest & APK permissions
+## Merged release manifest & APK permissions (Milestone 2)
 
-`aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk`:
-```
-package: online.prinako.zelomuro
-permission: online.prinako.zelomuro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-uses-permission: name='online.prinako.zelomuro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-```
+Declared permissions in `android/app/src/main/AndroidManifest.xml`:
+- `android.permission.INTERNET` — required **solely** for `VpnService` to forward permitted app traffic over `protect()`ed sockets to its real destinations. Zelomuro itself makes no independent outbound requests.
+- `android.permission.ACCESS_NETWORK_STATE` — reads active network transport and system DNS servers (`LinkProperties.dnsServers`) so no third-party DNS is substituted.
+- `android.permission.FOREGROUND_SERVICE` & `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE="vpn"`) — required on Android 14–15 for the visible VPN foreground service.
+- `android.permission.POST_NOTIFICATIONS` — runtime permission on Android 13+ for the ongoing VPN status notification and Stop action.
+- `online.prinako.zelomuro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` — signature-level permission added automatically by AndroidX Core.
 
-- `android.permission.INTERNET` count in merged release manifests (`processReleaseManifest`, `processReleaseMainManifest`, `outputReleaseAppLinkSettings`): **0**.
+Still absent:
 - `android.permission.QUERY_ALL_PACKAGES`: **absent** (uses `<queries>` for `MAIN`/`LAUNCHER` and `PROCESS_TEXT` only).
-- `android:allowBackup="false"`, `android:fullBackupContent="@xml/backup_rules"`, `android:dataExtractionRules="@xml/data_extraction_rules"`.
-- Only `online.prinako.zelomuro.MainActivity` is exported as the launcher activity (plus AndroidX's permission-protected `ProfileInstallReceiver` requiring `android.permission.DUMP`).
+- Location, camera, microphone, contacts, storage, media permissions: **absent**.
+- Backups and device transfers remain disabled (`allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml`).
 
-> Note: `debug` and `profile` manifests retain `android.permission.INTERNET` from the Flutter template solely for hot reload and DevTools during development.
+`junit:junit:4.13.2` is declared under `testImplementation` only and is excluded from the release APK classpath.
 
 ## Bundled assets & fonts
 

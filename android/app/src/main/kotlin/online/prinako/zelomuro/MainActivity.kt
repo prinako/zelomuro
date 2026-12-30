@@ -1,24 +1,51 @@
 package online.prinako.zelomuro
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import online.prinako.zelomuro.firewall.FirewallController
+import online.prinako.zelomuro.firewall.FirewallFlutterApi
+import online.prinako.zelomuro.firewall.FirewallHostApi
+import online.prinako.zelomuro.firewall.FirewallHostApiImpl
 import online.prinako.zelomuro.inventory.InventoryHostApi
 import online.prinako.zelomuro.inventory.InventoryHostApiImpl
 
 class MainActivity : FlutterActivity() {
     private var inventoryApi: InventoryHostApiImpl? = null
+    private var firewallApi: FirewallHostApiImpl? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val impl = InventoryHostApiImpl(applicationContext)
-        inventoryApi = impl
-        InventoryHostApi.setUp(flutterEngine.dartExecutor.binaryMessenger, impl)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        val invImpl = InventoryHostApiImpl(applicationContext)
+        inventoryApi = invImpl
+        InventoryHostApi.setUp(messenger, invImpl)
+
+        val fwImpl = FirewallHostApiImpl(this)
+        firewallApi = fwImpl
+        FirewallHostApi.setUp(messenger, fwImpl)
+        FirewallController.attachFlutterApi(FirewallFlutterApi(messenger))
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        InventoryHostApi.setUp(flutterEngine.dartExecutor.binaryMessenger, null)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        FirewallController.attachFlutterApi(null)
+        FirewallHostApi.setUp(messenger, null)
+        firewallApi?.dispose()
+        firewallApi = null
+
+        InventoryHostApi.setUp(messenger, null)
         inventoryApi?.dispose()
         inventoryApi = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (firewallApi?.onActivityResult(requestCode, resultCode) == true) {
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 }

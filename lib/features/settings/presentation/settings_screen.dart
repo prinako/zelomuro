@@ -143,7 +143,7 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.verified_user_outlined),
                   title: Text(l10n.settingsPrivacyStatement),
-                  subtitle: Text(l10n.settingsPrivacyStatementSub),
+                  subtitle: Text(l10n.settingsPrivacyStatementSubM2),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(

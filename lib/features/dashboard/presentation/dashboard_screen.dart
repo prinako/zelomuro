@@ -3,48 +3,38 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/dimens.dart';
-import '../../../core/widgets/attention_card.dart';
-import '../../../core/widgets/event_row.dart';
+import '../../../core/theme/status_colors.dart';
+import '../../../core/utils/format_bytes.dart';
+import '../../../core/widgets/coverage_notice.dart';
 import '../../../core/widgets/metric_tile.dart';
-import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/simulated_banner.dart';
 import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/traffic_bar_chart.dart';
-import '../../../core/widgets/unavailable_feature_card.dart';
 import '../../../core/widgets/zelo_card.dart';
 import '../../../core/widgets/zelo_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../simulation/synthetic_dashboard.dart';
 import '../../apps/presentation/apps_view_model.dart';
+import '../../firewall/domain/entities/firewall_models.dart';
+import '../../firewall/presentation/firewall_view_model.dart';
+import '../../firewall/presentation/widgets/firewall_consent_dialog.dart';
 import '../../shell/presentation/shell_view_model.dart';
-import 'dashboard_view_model.dart';
 
-/// Dashboard screen derived from Stitch Concept 1 ("Sentinel Shield").
+/// Live Dashboard backed by real app inventory (M1) and local VpnService state (M2).
 ///
-/// Protection hero truthfully reports that the local firewall is unavailable.
-/// "Monitored apps" displays the real in-memory Android inventory count.
-/// All traffic, tracker, attention, and event sections are marked as simulated.
+/// Emerald/protected styling is shown ONLY when [FirewallTunnelState.active].
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final appsAsync = ref.watch(appsViewModelProvider);
-    final dashState = ref.watch(dashboardViewModelProvider);
-    final dashVm = ref.read(dashboardViewModelProvider.notifier);
+    final fwAsync = ref.watch(firewallViewModelProvider);
+    final fwVm = ref.read(firewallViewModelProvider.notifier);
     final shellVm = ref.read(shellViewModelProvider.notifier);
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     final numFmt = NumberFormat.decimalPattern(localeTag);
 
-    final sim = kSimulatedDashboard.value;
-    final buckets = sim.bucketsByRange[dashState.range] ?? const [];
-    final safeIdx = buckets.isEmpty
-        ? 0
-        : dashState.selectedBarIndex.clamp(0, buckets.length - 1);
-    final selectedBucket = buckets.isNotEmpty ? buckets[safeIdx] : null;
+    final fwState = fwAsync.asData?.value ?? const FirewallViewState();
+    final status = fwState.status;
 
     final monitoredValue = appsAsync.when(
       data: (data) => numFmt.format(data.inventory.totalCount),
@@ -63,15 +53,29 @@ class DashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(ZelomuroSpacing.pageMargin),
         children: [
-          UnavailableFeatureCard(
+          _ProtectionHeroCard(
             key: const Key('dashboard_protection_hero'),
-            icon: Icons.gpp_maybe_outlined,
-            pillLabel: l10n.comingInMilestone2,
-            title: l10n.dashboardProtectionTitle,
-            subtitle: l10n.dashboardProtectionSubtitle,
-            body: l10n.dashboardProtectionBody,
-            disabledActionLabel: l10n.dashboardEnableProtection,
-            footnote: l10n.dashboardProtectionUnavailableNote,
+            status: status,
+            blockedRuleCount: fwState.blockedRuleCount,
+            onStart: () async {
+              final consented = await showFirewallConsentDialog(context);
+              if (!consented || !context.mounted) {
+                return;
+              }
+              final outcome = await fwVm.startFirewall();
+              if (!context.mounted) {
+                return;
+              }
+              if (outcome == FirewallStartOutcome.permissionDenied) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.fwPermissionDenied)),
+                );
+              } else if (outcome == FirewallStartOutcome.failed) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.fwStartFailed)));
+              }
+            },
+            onStop: fwVm.stopFirewall,
           ),
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           LayoutBuilder(
@@ -100,31 +104,37 @@ class DashboardScreen extends ConsumerWidget {
                     width: tileWidth,
                     child: MetricTile(
                       label: l10n.dashboardMetricBlocked,
-                      value: numFmt.format(sim.blockedCount),
+                      value: numFmt.format(status.blockedCount),
                       icon: Icons.block_outlined,
-                      badgeText: l10n.simulatedTag,
-                      badgeTone: StatusPillTone.simulated,
+                      subtitle: l10n.fwActiveRulesCount(
+                        fwState.blockedRuleCount,
+                      ),
+                      badgeText: l10n.dashboardMetricLiveBadge,
+                      badgeTone: StatusPillTone.neutral,
+                      onTap: () => shellVm.selectTab(ShellTab.firewall),
                     ),
                   ),
                   SizedBox(
                     width: tileWidth,
                     child: MetricTile(
-                      label: l10n.dashboardMetricTrackers,
-                      value: numFmt.format(sim.trackerCount),
-                      icon: Icons.visibility_off_outlined,
-                      badgeText: l10n.simulatedTag,
-                      badgeTone: StatusPillTone.simulated,
+                      label: l10n.dashboardMetricAllowed,
+                      value: numFmt.format(status.allowedCount),
+                      icon: Icons.check_circle_outline,
+                      badgeText: l10n.dashboardMetricLiveBadge,
+                      badgeTone: StatusPillTone.neutral,
+                      onTap: () => shellVm.selectTab(ShellTab.activity),
                     ),
                   ),
                   SizedBox(
                     width: tileWidth,
                     child: MetricTile(
-                      label: l10n.dashboardMetricTraffic,
-                      value: sim.trafficDown,
+                      label: l10n.dashboardMetricSessionTraffic,
+                      value: '${formatByteCount(status.bytesIn)} ↓',
                       icon: Icons.swap_vert_outlined,
-                      subtitle: '${sim.trafficUp} ↑',
-                      badgeText: l10n.simulatedTag,
-                      badgeTone: StatusPillTone.simulated,
+                      subtitle: '${formatByteCount(status.bytesOut)} ↑',
+                      badgeText: l10n.dashboardMetricLiveBadge,
+                      badgeTone: StatusPillTone.neutral,
+                      onTap: () => shellVm.selectTab(ShellTab.activity),
                     ),
                   ),
                 ],
@@ -132,154 +142,237 @@ class DashboardScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: ZelomuroSpacing.sectionGap),
-          const SimulatedBanner(key: Key('dashboard_simulated_banner')),
-          const SizedBox(height: ZelomuroSpacing.lg),
           ZeloCard(
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: ZelomuroSpacing.sm,
-                  runSpacing: ZelomuroSpacing.sm,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.dashboardTrafficTitle,
-                      style: textTheme.titleMedium,
-                    ),
-                    StatusPill(
-                      label: l10n.simulatedTag,
-                      icon: Icons.science_outlined,
-                      tone: StatusPillTone.simulated,
-                      compact: true,
-                    ),
-                  ],
+                Icon(
+                  Icons.visibility_off_outlined,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                if (selectedBucket != null) ...[
-                  const SizedBox(height: ZelomuroSpacing.xs),
-                  Text(
-                    l10n.dashboardTrafficCaption(
-                      selectedBucket.label,
-                      '${selectedBucket.downMb.toStringAsFixed(0)} MB',
-                      '${selectedBucket.upMb.toStringAsFixed(1)} MB',
-                      selectedBucket.blockedCount,
-                    ),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                const SizedBox(width: ZelomuroSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.fwTrackersMetricTitle,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: ZelomuroSpacing.xs),
+                      StatusPill(
+                        label: l10n.fwTrackersMetricUnavailable,
+                        icon: Icons.schedule_outlined,
+                        tone: StatusPillTone.neutral,
+                        compact: true,
+                      ),
+                    ],
                   ),
-                ],
-                const SizedBox(height: ZelomuroSpacing.md),
-                Wrap(
-                  spacing: ZelomuroSpacing.xs,
-                  children: [
-                    for (final entry in [
-                      (TrafficRange.oneHour, l10n.dashboardRange1h),
-                      (TrafficRange.sixHours, l10n.dashboardRange6h),
-                      (TrafficRange.twentyFourHours, l10n.dashboardRange24h),
-                    ])
-                      ChoiceChip(
-                        label: Text(entry.$2),
-                        selected: dashState.range == entry.$1,
-                        onSelected: (_) => dashVm.selectRange(entry.$1),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: ZelomuroSpacing.md),
-                TrafficBarChart(
-                  buckets: buckets,
-                  selectedIndex: safeIdx,
-                  onSelected: dashVm.selectBar,
-                ),
-                const SizedBox(height: ZelomuroSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        buckets.isNotEmpty ? buckets.first.label : '',
-                        style: textTheme.bodySmall,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        l10n.dashboardTapBarHint,
-                        style: textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        buckets.isNotEmpty
-                            ? buckets.last.label
-                            : l10n.dashboardNow,
-                        style: textTheme.bodySmall,
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: ZelomuroSpacing.sectionGap),
-          SectionHeader(title: l10n.dashboardAttentionTitle, count: 2),
-          const SizedBox(height: ZelomuroSpacing.sm),
-          AttentionCard(
-            icon: Icons.forum_outlined,
-            appName: l10n.simAttnSocialTitle,
-            packageName: 'example.luminary.social',
-            badgeLabel: l10n.statusInferredRisk,
-            badgeIcon: Icons.analytics_outlined,
-            badgeTone: StatusPillTone.warning,
-            description: l10n.simAttnSocialDetail,
-            actionLabel: l10n.actionInspectApp,
-            onAction: () => shellVm.selectTab(ShellTab.apps),
-          ),
-          const SizedBox(height: ZelomuroSpacing.sm),
-          AttentionCard(
-            icon: Icons.shopping_bag_outlined,
-            appName: l10n.simAttnShopTitle,
-            packageName: 'example.quickcart.shop',
-            badgeLabel: l10n.statusObserved,
-            badgeIcon: Icons.visibility_outlined,
-            badgeTone: StatusPillTone.primary,
-            description: l10n.simAttnShopDetail,
-            actionLabel: l10n.actionReviewRules,
-            onAction: () => shellVm.selectTab(ShellTab.firewall),
-          ),
-          const SizedBox(height: ZelomuroSpacing.sectionGap),
-          SectionHeader(title: l10n.dashboardRecentEventsTitle, count: 3),
-          const SizedBox(height: ZelomuroSpacing.sm),
-          EventRow(
-            icon: Icons.gpp_bad_outlined,
-            title: l10n.simEventTrackerTitle,
-            subtitle: l10n.simEventTrackerSub,
-            badgeLabel: '${l10n.statusObserved} · ${l10n.statusBlocked}',
-            badgeIcon: Icons.block_outlined,
-            badgeTone: StatusPillTone.danger,
-            monospaceTitle: true,
-          ),
-          const SizedBox(height: ZelomuroSpacing.sm),
-          EventRow(
-            icon: Icons.upload_outlined,
-            title: l10n.simEventSpikeTitle,
-            subtitle: l10n.simEventSpikeSub,
-            badgeLabel: l10n.statusInferredRisk,
-            badgeIcon: Icons.analytics_outlined,
-            badgeTone: StatusPillTone.warning,
-          ),
-          const SizedBox(height: ZelomuroSpacing.sm),
-          EventRow(
+          const SizedBox(height: ZelomuroSpacing.md),
+          CoverageNotice(
             icon: Icons.info_outline,
-            title: l10n.simEventSystemTitle,
-            subtitle: l10n.simEventSystemSub,
-            badgeLabel: l10n.statusOsLimit,
-            badgeIcon: Icons.lock_outline,
-            badgeTone: StatusPillTone.neutral,
+            title: l10n.firewallDisclosureTitle,
+            text: l10n.firewallDisclosureBody,
           ),
           const SizedBox(height: ZelomuroSpacing.lg),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProtectionHeroCard extends StatelessWidget {
+  const _ProtectionHeroCard({
+    required this.status,
+    required this.blockedRuleCount,
+    required this.onStart,
+    required this.onStop,
+    super.key,
+  });
+
+  final FirewallStatus status;
+  final int blockedRuleCount;
+  final VoidCallback onStart;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final statusColors = context.statusColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    final isActive = status.state == FirewallTunnelState.active;
+    final isBusy =
+        status.state == FirewallTunnelState.starting ||
+        status.state == FirewallTunnelState.stopping;
+    final isWarning =
+        status.state == FirewallTunnelState.revoked ||
+        status.state == FirewallTunnelState.error;
+
+    final Color bg = isActive
+        ? statusColors.protectedContainer
+        : isWarning
+        ? statusColors.warningContainer
+        : scheme.surface;
+    final Color fg = isActive
+        ? statusColors.onProtectedContainer
+        : isWarning
+        ? statusColors.onWarningContainer
+        : scheme.onSurface;
+    final Color border = isActive
+        ? statusColors.protected
+        : isWarning
+        ? statusColors.warning
+        : scheme.outline;
+
+    final (
+      String title,
+      String subtitle,
+      IconData icon,
+      StatusPillTone tone,
+    ) = switch (status.state) {
+      FirewallTunnelState.active => (
+        l10n.fwStateActive,
+        l10n.fwHeroActiveSubtitle,
+        Icons.verified_user_outlined,
+        StatusPillTone.protected,
+      ),
+      FirewallTunnelState.starting => (
+        l10n.fwStateStarting,
+        l10n.fwHeroStartingSubtitle,
+        Icons.sync_outlined,
+        StatusPillTone.primary,
+      ),
+      FirewallTunnelState.stopping => (
+        l10n.fwStateStopping,
+        l10n.fwHeroStoppingSubtitle,
+        Icons.sync_outlined,
+        StatusPillTone.neutral,
+      ),
+      FirewallTunnelState.revoked => (
+        l10n.fwStateRevoked,
+        l10n.fwHeroRevokedSubtitle,
+        Icons.gpp_maybe_outlined,
+        StatusPillTone.warning,
+      ),
+      FirewallTunnelState.error => (
+        l10n.fwStateError,
+        l10n.fwHeroErrorSubtitle,
+        Icons.error_outline,
+        StatusPillTone.warning,
+      ),
+      FirewallTunnelState.stopped => (
+        l10n.fwStateStopped,
+        l10n.fwHeroStoppedSubtitle,
+        Icons.shield_outlined,
+        StatusPillTone.neutral,
+      ),
+    };
+
+    final networkLabel = switch (status.activeNetwork) {
+      TransportKind.wifi => l10n.fwNetworkWifi,
+      TransportKind.cellular => l10n.fwNetworkCellular,
+      TransportKind.other => l10n.fwNetworkOther,
+      TransportKind.none => l10n.fwNetworkNone,
+    };
+
+    return ZeloCard(
+      variant: ZeloCardVariant.action,
+      backgroundColor: bg,
+      borderColor: border,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? statusColors.protected.withValues(alpha: 0.16)
+                      : scheme.surfaceContainer,
+                  borderRadius: ZelomuroRadii.row,
+                ),
+                child: Icon(icon, size: 24, color: fg),
+              ),
+              const SizedBox(width: ZelomuroSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    StatusPill(
+                      label: title,
+                      icon: icon,
+                      tone: tone,
+                      compact: true,
+                    ),
+                    const SizedBox(height: ZelomuroSpacing.sm),
+                    Text(
+                      title,
+                      style: textTheme.titleLarge?.copyWith(color: fg),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: isActive || isWarning
+                            ? fg
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ZelomuroSpacing.md),
+          Text(
+            isActive
+                ? l10n.dashboardFirewallBodyOn
+                : l10n.dashboardFirewallBodyOff,
+            style: textTheme.bodyMedium?.copyWith(
+              color: isActive || isWarning ? fg : scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          Wrap(
+            spacing: ZelomuroSpacing.sm,
+            runSpacing: ZelomuroSpacing.xs,
+            children: [
+              Text(
+                l10n.fwNetworkLabel(networkLabel),
+                style: textTheme.bodySmall?.copyWith(
+                  color: isActive || isWarning ? fg : scheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                '· ${l10n.fwActiveRulesCount(blockedRuleCount)}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: isActive || isWarning ? fg : scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ZelomuroSpacing.lg),
+          if (isActive)
+            OutlinedButton.icon(
+              onPressed: isBusy ? null : onStop,
+              icon: const Icon(Icons.stop_circle_outlined, size: 18),
+              label: Text(l10n.fwStopAction),
+            )
+          else
+            FilledButton.icon(
+              onPressed: isBusy ? null : onStart,
+              icon: const Icon(Icons.play_arrow_outlined, size: 18),
+              label: Text(l10n.fwStartAction),
+            ),
         ],
       ),
     );

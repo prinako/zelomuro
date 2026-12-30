@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody2.
   ///
   /// In en, this message translates to:
-  /// **'No account, no cloud, no telemetry, and no INTERNET permission in the inventory release build. In this first slice, all app data stays in memory only.'**
+  /// **'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Rules and optional flow logs stay in memory only.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingTitle3.
@@ -314,7 +314,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody3.
   ///
   /// In en, this message translates to:
-  /// **'A permission grant does not prove use. The local firewall is not active yet, and any prototype network figures are clearly labeled as simulated.'**
+  /// **'A permission grant does not prove use. Permitted apps can still send data, and blocking a connection cannot undo earlier sharing.'**
   String get onboardingBody3;
 
   /// No description provided for @onboardingStepSemantics.
@@ -1137,6 +1137,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SkyBrief (example) · 4h ago'**
   String get simEventAllowedSub;
+
+  /// No description provided for @fwStateStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall off'**
+  String get fwStateStopped;
+
+  /// No description provided for @fwStateStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting firewall…'**
+  String get fwStateStarting;
+
+  /// No description provided for @fwStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Local VPN active'**
+  String get fwStateActive;
+
+  /// No description provided for @fwStateStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping firewall…'**
+  String get fwStateStopping;
+
+  /// No description provided for @fwStateRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN permission revoked'**
+  String get fwStateRevoked;
+
+  /// No description provided for @fwStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall error'**
+  String get fwStateError;
+
+  /// No description provided for @fwHeroActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtering traffic locally via Android VpnService'**
+  String get fwHeroActiveSubtitle;
+
+  /// No description provided for @fwHeroStoppedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No traffic is being filtered right now'**
+  String get fwHeroStoppedSubtitle;
+
+  /// No description provided for @fwHeroRevokedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another VPN or Android settings stopped the tunnel'**
+  String get fwHeroRevokedSubtitle;
+
+  /// No description provided for @fwHeroErrorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not establish the local VPN interface'**
+  String get fwHeroErrorSubtitle;
+
+  /// No description provided for @fwHeroStartingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Establishing local VPN interface…'**
+  String get fwHeroStartingSubtitle;
+
+  /// No description provided for @fwHeroStoppingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing local VPN interface…'**
+  String get fwHeroStoppingSubtitle;
+
+  /// No description provided for @fwStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable firewall'**
+  String get fwStartAction;
+
+  /// No description provided for @fwStopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop firewall'**
+  String get fwStopAction;
+
+  /// No description provided for @fwActiveRulesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No apps blocked} =1{1 app blocked} other{{count} apps blocked}}'**
+  String fwActiveRulesCount(int count);
+
+  /// No description provided for @fwNetworkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Network: {network}'**
+  String fwNetworkLabel(String network);
+
+  /// No description provided for @fwNetworkWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get fwNetworkWifi;
+
+  /// No description provided for @fwNetworkCellular.
+  ///
+  /// In en, this message translates to:
+  /// **'Cellular'**
+  String get fwNetworkCellular;
+
+  /// No description provided for @fwNetworkOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get fwNetworkOther;
+
+  /// No description provided for @fwNetworkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get fwNetworkNone;
+
+  /// No description provided for @fwPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN permission was not granted. The firewall remains off.'**
+  String get fwPermissionDenied;
+
+  /// No description provided for @fwStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the local firewall on this device.'**
+  String get fwStartFailed;
+
+  /// No description provided for @fwConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable local VPN firewall?'**
+  String get fwConsentTitle;
+
+  /// No description provided for @fwConsentBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro creates a local-only Android VpnService tunnel on this device to filter outbound connections under your rules. No traffic is sent to any developer server or third-party DNS.'**
+  String get fwConsentBody1;
+
+  /// No description provided for @fwConsentBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Android allows only one active VPN per profile. Starting Zelomuro will disconnect another VPN app.'**
+  String get fwConsentBody2;
+
+  /// No description provided for @fwConsentBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Permitted apps can still send data to their destinations. Blocking a connection cannot undo earlier data sharing. Encrypted DNS and shared IPs limit domain identification.'**
+  String get fwConsentBody3;
+
+  /// No description provided for @fwConsentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get fwConsentConfirm;
+
+  /// No description provided for @fwRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app access rules'**
+  String get fwRulesTitle;
+
+  /// No description provided for @fwRulesInMemoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules stay in memory only in milestone 2 and reset when the app restarts or if an app is reinstalled.'**
+  String get fwRulesInMemoryNote;
+
+  /// No description provided for @fwRuleAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get fwRuleAllowed;
+
+  /// No description provided for @fwRuleBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get fwRuleBlocked;
+
+  /// No description provided for @fwRuleToggleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow or block network access for {appName}'**
+  String fwRuleToggleTooltip(String appName);
+
+  /// No description provided for @fwSelfExcludedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Zelomuro itself is excluded from the VPN tunnel to prevent routing loops.'**
+  String get fwSelfExcludedNote;
+
+  /// No description provided for @fwTrackersMetricTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker lists'**
+  String get fwTrackersMetricTitle;
+
+  /// No description provided for @fwTrackersMetricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone 3'**
+  String get fwTrackersMetricUnavailable;
+
+  /// No description provided for @flowLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live flow log (optional)'**
+  String get flowLogTitle;
+
+  /// No description provided for @flowLogEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Record connection metadata'**
+  String get flowLogEnable;
+
+  /// No description provided for @flowLogEnableSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Keeps up to 500 entries in memory only — never packet payloads.'**
+  String get flowLogEnableSub;
+
+  /// No description provided for @flowLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get flowLogClear;
+
+  /// No description provided for @flowLogDisabledState.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow logging is off'**
+  String get flowLogDisabledState;
+
+  /// No description provided for @flowLogDisabledSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on recording above to inspect connection metadata while the firewall is active.'**
+  String get flowLogDisabledSub;
+
+  /// No description provided for @flowLogEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No flows recorded yet'**
+  String get flowLogEmptyState;
+
+  /// No description provided for @flowLogEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the firewall and generate network activity to inspect observed metadata here.'**
+  String get flowLogEmptySub;
+
+  /// No description provided for @flowLogFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get flowLogFilterAll;
+
+  /// No description provided for @flowLogFilterAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get flowLogFilterAllowed;
+
+  /// No description provided for @flowLogFilterBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get flowLogFilterBlocked;
+
+  /// No description provided for @flowLogFilterUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown UID'**
+  String get flowLogFilterUnknown;
+
+  /// No description provided for @flowAttributionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown UID'**
+  String get flowAttributionUnknown;
+
+  /// No description provided for @flowAttributionShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared UID ({count} apps)'**
+  String flowAttributionShared(int count);
+
+  /// No description provided for @flowAttributionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'OS limit (API < 29)'**
+  String get flowAttributionUnsupported;
+
+  /// No description provided for @flowLogHistoryLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent searchable history, permission-change timelines, and rule alerts arrive in milestones 3–4.'**
+  String get flowLogHistoryLimitNote;
+
+  /// No description provided for @flowReasonUserBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by your rule'**
+  String get flowReasonUserBlock;
+
+  /// No description provided for @flowReasonSharedBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked (shared UID rule)'**
+  String get flowReasonSharedBlock;
+
+  /// No description provided for @flowReasonDefaultAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed by default'**
+  String get flowReasonDefaultAllow;
+
+  /// No description provided for @flowReasonUnknownAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed (unknown UID)'**
+  String get flowReasonUnknownAllow;
+
+  /// No description provided for @flowReasonSharedAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed (shared UID)'**
+  String get flowReasonSharedAllow;
+
+  /// No description provided for @flowReasonApiLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed (OS attribution limit)'**
+  String get flowReasonApiLimit;
+
+  /// No description provided for @flowReasonReinstallReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed (rule cleared on reinstall)'**
+  String get flowReasonReinstallReset;
+
+  /// No description provided for @flowDomainUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain not observable (encrypted DNS or direct IP)'**
+  String get flowDomainUnavailable;
+
+  /// No description provided for @dashboardMetricAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed flows'**
+  String get dashboardMetricAllowed;
+
+  /// No description provided for @dashboardMetricSessionTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Session traffic'**
+  String get dashboardMetricSessionTraffic;
+
+  /// No description provided for @dashboardMetricLiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get dashboardMetricLiveBadge;
+
+  /// No description provided for @dashboardFirewallBodyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the local Android VpnService firewall to enforce per-app rules. Zelomuro never reports active protection when the tunnel is down.'**
+  String get dashboardFirewallBodyOff;
+
+  /// No description provided for @dashboardFirewallBodyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound connections are filtered locally using your system DNS. Permitted apps can still send data to their destinations.'**
+  String get dashboardFirewallBodyOn;
+
+  /// No description provided for @privacyBodyNoNetworkM2.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone 2 adds android.permission.INTERNET solely so the local VpnService can forward permitted app traffic via protected sockets to its intended destination. Zelomuro itself makes no independent requests, has no backend, and substitutes no third-party DNS.'**
+  String get privacyBodyNoNetworkM2;
+
+  /// No description provided for @privacyBodyInMemoryM2.
+  ///
+  /// In en, this message translates to:
+  /// **'Firewall rules, byte counters, optional flow logs (max 500 entries, off by default), app inventory, icon cache, theme, and language live strictly in memory. Android backups and device transfers are disabled.'**
+  String get privacyBodyInMemoryM2;
+
+  /// No description provided for @settingsPrivacyStatementSubM2.
+  ///
+  /// In en, this message translates to:
+  /// **'No backend, no telemetry, local-only VPN forwarding'**
+  String get settingsPrivacyStatementSubM2;
 }
 
 class _AppLocalizationsDelegate

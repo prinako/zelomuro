@@ -4,16 +4,16 @@
 
 Zelomuro is an Android-first, local-only privacy application built with Flutter (MVVM + Clean Architecture + Riverpod) and Kotlin native integration via Pigeon.
 
-> **Current status (milestone 1 — inventory only):** Installed application inventory and permission review are implemented in memory using Android `PackageManager`. The local firewall, traffic analysis, and persistent history are **not implemented yet**; prototype UI sections showing those concepts are explicitly labeled as simulated.
+> **Current status (milestone 2 — local firewall & inventory, in memory):** Installed application inventory, permission review, and a stock-Android local `VpnService` firewall (per-app allow/block rules, system DNS preserved, optional 500-entry live flow log) are implemented strictly in memory. Tracker lists, persistent history, and encrypted storage (M3–M4) are **not implemented yet**.
 
 ## Privacy guarantees
 
 - No backend, accounts, telemetry, advertising SDKs, analytics, remote crash reporting, or remote configuration.
 - No remote fonts or runtime asset downloads (Metrophobic, Geist, and Geist Mono are bundled locally under SIL OFL 1.1).
-- No `android.permission.INTERNET` permission in the inventory-only release build.
+- `android.permission.INTERNET` is used **solely** so the local `VpnService` can forward permitted app traffic over `protect()`ed sockets to its real destination; no third-party DNS is substituted and Zelomuro makes no independent requests.
 - No `QUERY_ALL_PACKAGES` permission (uses `<queries>` for launchable apps).
 - Android backups and device transfers are disabled (`allowBackup="false"`, `backup_rules.xml`, `data_extraction_rules.xml`).
-- All milestone 1 data (inventory, icon cache, theme, locale) stays in memory only.
+- All M1–M2 data (inventory, icon cache, firewall rules, counters, optional flow logs, theme, locale) stays in memory only.
 
 ## Repository layout
 

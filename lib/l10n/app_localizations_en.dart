@@ -115,14 +115,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody2 =>
-      'No account, no cloud, no telemetry, and no INTERNET permission in the inventory release build. In this first slice, all app data stays in memory only.';
+      'No account, no cloud, no telemetry, and no third-party DNS. When enabled, the local Android VpnService filters traffic solely on this device. Rules and optional flow logs stay in memory only.';
 
   @override
   String get onboardingTitle3 => 'Honest about limits';
 
   @override
   String get onboardingBody3 =>
-      'A permission grant does not prove use. The local firewall is not active yet, and any prototype network figures are clearly labeled as simulated.';
+      'A permission grant does not prove use. Permitted apps can still send data, and blocking a connection cannot undo earlier sharing.';
 
   @override
   String onboardingStepSemantics(int current, int total) {
@@ -583,4 +583,240 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get simEventAllowedSub => 'SkyBrief (example) · 4h ago';
+
+  @override
+  String get fwStateStopped => 'Firewall off';
+
+  @override
+  String get fwStateStarting => 'Starting firewall…';
+
+  @override
+  String get fwStateActive => 'Local VPN active';
+
+  @override
+  String get fwStateStopping => 'Stopping firewall…';
+
+  @override
+  String get fwStateRevoked => 'VPN permission revoked';
+
+  @override
+  String get fwStateError => 'Firewall error';
+
+  @override
+  String get fwHeroActiveSubtitle =>
+      'Filtering traffic locally via Android VpnService';
+
+  @override
+  String get fwHeroStoppedSubtitle => 'No traffic is being filtered right now';
+
+  @override
+  String get fwHeroRevokedSubtitle =>
+      'Another VPN or Android settings stopped the tunnel';
+
+  @override
+  String get fwHeroErrorSubtitle =>
+      'Could not establish the local VPN interface';
+
+  @override
+  String get fwHeroStartingSubtitle => 'Establishing local VPN interface…';
+
+  @override
+  String get fwHeroStoppingSubtitle => 'Closing local VPN interface…';
+
+  @override
+  String get fwStartAction => 'Enable firewall';
+
+  @override
+  String get fwStopAction => 'Stop firewall';
+
+  @override
+  String fwActiveRulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps blocked',
+      one: '1 app blocked',
+      zero: 'No apps blocked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fwNetworkLabel(String network) {
+    return 'Network: $network';
+  }
+
+  @override
+  String get fwNetworkWifi => 'Wi-Fi';
+
+  @override
+  String get fwNetworkCellular => 'Cellular';
+
+  @override
+  String get fwNetworkOther => 'Other';
+
+  @override
+  String get fwNetworkNone => 'Offline';
+
+  @override
+  String get fwPermissionDenied =>
+      'VPN permission was not granted. The firewall remains off.';
+
+  @override
+  String get fwStartFailed =>
+      'Could not start the local firewall on this device.';
+
+  @override
+  String get fwConsentTitle => 'Enable local VPN firewall?';
+
+  @override
+  String get fwConsentBody1 =>
+      'Zelomuro creates a local-only Android VpnService tunnel on this device to filter outbound connections under your rules. No traffic is sent to any developer server or third-party DNS.';
+
+  @override
+  String get fwConsentBody2 =>
+      'Android allows only one active VPN per profile. Starting Zelomuro will disconnect another VPN app.';
+
+  @override
+  String get fwConsentBody3 =>
+      'Permitted apps can still send data to their destinations. Blocking a connection cannot undo earlier data sharing. Encrypted DNS and shared IPs limit domain identification.';
+
+  @override
+  String get fwConsentConfirm => 'Continue';
+
+  @override
+  String get fwRulesTitle => 'Per-app access rules';
+
+  @override
+  String get fwRulesInMemoryNote =>
+      'Rules stay in memory only in milestone 2 and reset when the app restarts or if an app is reinstalled.';
+
+  @override
+  String get fwRuleAllowed => 'Allowed';
+
+  @override
+  String get fwRuleBlocked => 'Blocked';
+
+  @override
+  String fwRuleToggleTooltip(String appName) {
+    return 'Allow or block network access for $appName';
+  }
+
+  @override
+  String get fwSelfExcludedNote =>
+      'Zelomuro itself is excluded from the VPN tunnel to prevent routing loops.';
+
+  @override
+  String get fwTrackersMetricTitle => 'Tracker lists';
+
+  @override
+  String get fwTrackersMetricUnavailable => 'Milestone 3';
+
+  @override
+  String get flowLogTitle => 'Live flow log (optional)';
+
+  @override
+  String get flowLogEnable => 'Record connection metadata';
+
+  @override
+  String get flowLogEnableSub =>
+      'Off by default. Keeps up to 500 entries in memory only — never packet payloads.';
+
+  @override
+  String get flowLogClear => 'Clear log';
+
+  @override
+  String get flowLogDisabledState => 'Flow logging is off';
+
+  @override
+  String get flowLogDisabledSub =>
+      'Turn on recording above to inspect connection metadata while the firewall is active.';
+
+  @override
+  String get flowLogEmptyState => 'No flows recorded yet';
+
+  @override
+  String get flowLogEmptySub =>
+      'Start the firewall and generate network activity to inspect observed metadata here.';
+
+  @override
+  String get flowLogFilterAll => 'All';
+
+  @override
+  String get flowLogFilterAllowed => 'Allowed';
+
+  @override
+  String get flowLogFilterBlocked => 'Blocked';
+
+  @override
+  String get flowLogFilterUnknown => 'Unknown UID';
+
+  @override
+  String get flowAttributionUnknown => 'Unknown UID';
+
+  @override
+  String flowAttributionShared(int count) {
+    return 'Shared UID ($count apps)';
+  }
+
+  @override
+  String get flowAttributionUnsupported => 'OS limit (API < 29)';
+
+  @override
+  String get flowLogHistoryLimitNote =>
+      'Persistent searchable history, permission-change timelines, and rule alerts arrive in milestones 3–4.';
+
+  @override
+  String get flowReasonUserBlock => 'Blocked by your rule';
+
+  @override
+  String get flowReasonSharedBlock => 'Blocked (shared UID rule)';
+
+  @override
+  String get flowReasonDefaultAllow => 'Allowed by default';
+
+  @override
+  String get flowReasonUnknownAllow => 'Allowed (unknown UID)';
+
+  @override
+  String get flowReasonSharedAllow => 'Allowed (shared UID)';
+
+  @override
+  String get flowReasonApiLimit => 'Allowed (OS attribution limit)';
+
+  @override
+  String get flowReasonReinstallReset => 'Allowed (rule cleared on reinstall)';
+
+  @override
+  String get flowDomainUnavailable =>
+      'Domain not observable (encrypted DNS or direct IP)';
+
+  @override
+  String get dashboardMetricAllowed => 'Allowed flows';
+
+  @override
+  String get dashboardMetricSessionTraffic => 'Session traffic';
+
+  @override
+  String get dashboardMetricLiveBadge => 'Live session';
+
+  @override
+  String get dashboardFirewallBodyOff =>
+      'Turn on the local Android VpnService firewall to enforce per-app rules. Zelomuro never reports active protection when the tunnel is down.';
+
+  @override
+  String get dashboardFirewallBodyOn =>
+      'Outbound connections are filtered locally using your system DNS. Permitted apps can still send data to their destinations.';
+
+  @override
+  String get privacyBodyNoNetworkM2 =>
+      'Milestone 2 adds android.permission.INTERNET solely so the local VpnService can forward permitted app traffic via protected sockets to its intended destination. Zelomuro itself makes no independent requests, has no backend, and substitutes no third-party DNS.';
+
+  @override
+  String get privacyBodyInMemoryM2 =>
+      'Firewall rules, byte counters, optional flow logs (max 500 entries, off by default), app inventory, icon cache, theme, and language live strictly in memory. Android backups and device transfers are disabled.';
+
+  @override
+  String get settingsPrivacyStatementSubM2 =>
+      'No backend, no telemetry, local-only VPN forwarding';
 }
