@@ -12,6 +12,9 @@ class FirewallViewState {
     this.status = const FirewallStatus(),
     this.rules = const {},
     this.flows = const [],
+    this.trackerStatus = const TrackerStatus(),
+    this.alerts = const [],
+    this.gaps = const [],
     this.searchQuery = '',
     this.showSystemApps = false,
   });
@@ -19,6 +22,9 @@ class FirewallViewState {
   final FirewallStatus status;
   final Map<String, FirewallPolicyAction> rules;
   final List<TrafficFlow> flows;
+  final TrackerStatus trackerStatus;
+  final List<TrackerAlert> alerts;
+  final List<MonitoringGap> gaps;
   final String searchQuery;
   final bool showSystemApps;
 
@@ -32,6 +38,9 @@ class FirewallViewState {
     FirewallStatus? status,
     Map<String, FirewallPolicyAction>? rules,
     List<TrafficFlow>? flows,
+    TrackerStatus? trackerStatus,
+    List<TrackerAlert>? alerts,
+    List<MonitoringGap>? gaps,
     String? searchQuery,
     bool? showSystemApps,
   }) {
@@ -39,6 +48,9 @@ class FirewallViewState {
       status: status ?? this.status,
       rules: rules ?? this.rules,
       flows: flows ?? this.flows,
+      trackerStatus: trackerStatus ?? this.trackerStatus,
+      alerts: alerts ?? this.alerts,
+      gaps: gaps ?? this.gaps,
       searchQuery: searchQuery ?? this.searchQuery,
       showSystemApps: showSystemApps ?? this.showSystemApps,
     );
@@ -62,11 +74,21 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
 
     final status = await repo.getStatus();
     final rules = await repo.getRules();
+    final trackerStatus = await repo.getTrackerStatus();
+    final alerts = await repo.getTrackerAlerts();
+    final gaps = await repo.getMonitoringGaps();
     final flows = status.loggingEnabled
         ? await repo.getRecentFlows()
         : const <TrafficFlow>[];
 
-    return FirewallViewState(status: status, rules: rules, flows: flows);
+    return FirewallViewState(
+      status: status,
+      rules: rules,
+      flows: flows,
+      trackerStatus: trackerStatus,
+      alerts: alerts,
+      gaps: gaps,
+    );
   }
 
   void _onStatusChanged(FirewallStatus status) {
@@ -85,6 +107,7 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
   Future<void> stopFirewall() async {
     final repo = ref.read(firewallRepositoryProvider);
     await repo.stopFirewall();
+    await refreshTelemetry();
   }
 
   Future<void> setAppAllowed(String packageName, {required bool allow}) async {
@@ -103,6 +126,37 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
         updated[packageName] = FirewallPolicyAction.block;
       }
       state = AsyncData(current.copyWith(rules: updated));
+    }
+  }
+
+  Future<void> setTrackerBlockingEnabled(bool enabled) async {
+    final repo = ref.read(firewallRepositoryProvider);
+    await repo.setTrackerBlockingEnabled(enabled);
+    final trackerStatus = await repo.getTrackerStatus();
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(trackerStatus: trackerStatus));
+    }
+  }
+
+  Future<void> allowDomain(String domain) async {
+    final repo = ref.read(firewallRepositoryProvider);
+    await repo.allowDomain(domain);
+    await refreshTelemetry();
+  }
+
+  Future<void> removeDomainOverride(String domain) async {
+    final repo = ref.read(firewallRepositoryProvider);
+    await repo.removeDomainOverride(domain);
+    await refreshTelemetry();
+  }
+
+  Future<void> clearAlerts() async {
+    final repo = ref.read(firewallRepositoryProvider);
+    await repo.clearAlerts();
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(alerts: const []));
     }
   }
 
@@ -125,9 +179,36 @@ class FirewallViewModel extends AsyncNotifier<FirewallViewState> {
   Future<void> refreshFlows() async {
     final repo = ref.read(firewallRepositoryProvider);
     final flows = await repo.getRecentFlows();
+    final trackerStatus = await repo.getTrackerStatus();
+    final alerts = await repo.getTrackerAlerts();
+    final gaps = await repo.getMonitoringGaps();
     final current = state.asData?.value;
     if (current != null) {
-      state = AsyncData(current.copyWith(flows: flows));
+      state = AsyncData(
+        current.copyWith(
+          flows: flows,
+          trackerStatus: trackerStatus,
+          alerts: alerts,
+          gaps: gaps,
+        ),
+      );
+    }
+  }
+
+  Future<void> refreshTelemetry() async {
+    final repo = ref.read(firewallRepositoryProvider);
+    final trackerStatus = await repo.getTrackerStatus();
+    final alerts = await repo.getTrackerAlerts();
+    final gaps = await repo.getMonitoringGaps();
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(
+        current.copyWith(
+          trackerStatus: trackerStatus,
+          alerts: alerts,
+          gaps: gaps,
+        ),
+      );
     }
   }
 

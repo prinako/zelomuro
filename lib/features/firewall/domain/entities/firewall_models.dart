@@ -89,3 +89,86 @@ class TrafficFlow {
   final FirewallPolicyAction action;
   final String reason;
 }
+
+class TrackerStatus {
+  const TrackerStatus({
+    this.bundledRuleCount = 0,
+    this.trackerBlockingEnabled = true,
+    this.blockedTrackerCount = 0,
+    this.allowedDomainOverrides = const [],
+  });
+
+  final int bundledRuleCount;
+  final bool trackerBlockingEnabled;
+  final int blockedTrackerCount;
+  final List<String> allowedDomainOverrides;
+
+  TrackerStatus copyWith({
+    int? bundledRuleCount,
+    bool? trackerBlockingEnabled,
+    int? blockedTrackerCount,
+    List<String>? allowedDomainOverrides,
+  }) {
+    return TrackerStatus(
+      bundledRuleCount: bundledRuleCount ?? this.bundledRuleCount,
+      trackerBlockingEnabled:
+          trackerBlockingEnabled ?? this.trackerBlockingEnabled,
+      blockedTrackerCount: blockedTrackerCount ?? this.blockedTrackerCount,
+      allowedDomainOverrides:
+          allowedDomainOverrides ?? this.allowedDomainOverrides,
+    );
+  }
+}
+
+class TrackerAlert {
+  const TrackerAlert({
+    required this.id,
+    required this.timestamp,
+    required this.domain,
+    required this.matchedRule,
+    required this.category,
+    required this.attribution,
+    required this.sharedPackages,
+    required this.overridden,
+    this.packageName,
+    this.appLabel,
+  });
+
+  final String id;
+  final DateTime timestamp;
+  final String domain;
+  final String matchedRule;
+  final String category;
+  final AttributionKind attribution;
+  final String? packageName;
+  final String? appLabel;
+  final List<String> sharedPackages;
+  final bool overridden;
+
+  TrackerAlert copyWith({bool? overridden}) {
+    return TrackerAlert(
+      id: id,
+      timestamp: timestamp,
+      domain: domain,
+      matchedRule: matchedRule,
+      category: category,
+      attribution: attribution,
+      packageName: packageName,
+      appLabel: appLabel,
+      sharedPackages: sharedPackages,
+      overridden: overridden ?? this.overridden,
+    );
+  }
+}
+
+class MonitoringGap {
+  const MonitoringGap({
+    required this.startedAt,
+    required this.reason,
+    this.endedAt,
+  });
+
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final String reason;
+}

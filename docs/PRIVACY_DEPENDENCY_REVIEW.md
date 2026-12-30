@@ -70,6 +70,10 @@ Still absent:
 
 `junit:junit:4.13.2` is declared under `testImplementation` only and is excluded from the release APK classpath.
 
+### Milestone 3 check
+- **Zero** new Android manifest permissions added in M3.
+- **Zero** new runtime Dart or Gradle dependencies added in M3 (bundled rules ship offline in `android/app/src/main/res/raw/bundled_tracker_rules.json`).
+
 ## Bundled assets & fonts
 
 - `Metrophobic-Regular.ttf` (SIL OFL 1.1)

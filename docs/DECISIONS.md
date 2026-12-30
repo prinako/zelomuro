@@ -59,3 +59,7 @@
 ## ADR-015: JUnit JVM Test Dependency Only
 - **Decision**: Add `testImplementation("junit:junit:4.13.2")` in `android/app/build.gradle.kts` to unit-test `PacketParser`, `DnsNameParser`, `PolicyEngine`, and `FlowRingBuffer` directly on the JVM.
 - **Consequence**: Zero impact on the release APK classpath or permissions.
+
+## ADR-016: Bundled Offline Tracker Rules, DNS REFUSED & Inferred Diff Labels
+- **Decision**: Ship a curated offline JSON rule list (`res/raw/bundled_tracker_rules.json`) parsed by pure Kotlin with preserve-previous-rules error handling, label-boundary subdomain matching, and reversible user allow-domain overrides. Reply with DNS `REFUSED` (`RCODE=5`) for blocked tracker lookups. Track monitoring gaps explicitly and label permission diffs between scans as *inferred*.
+- **Consequence**: Zero new Android permissions and zero new runtime dependencies in M3; encrypted disk persistence remains deferred to M4.

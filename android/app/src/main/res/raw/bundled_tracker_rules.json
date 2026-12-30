@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "listId": "zelomuro-bundled-v1",
+  "updatedDate": "2026-12-30",
+  "rules": [
+    { "domain": "doubleclick.net", "category": "advertising" },
+    { "domain": "googlesyndication.com", "category": "advertising" },
+    { "domain": "googleadservices.com", "category": "advertising" },
+    { "domain": "google-analytics.com", "category": "analytics" },
+    { "domain": "app-measurement.com", "category": "analytics" },
+    { "domain": "firebase-settings.crashlytics.com", "category": "crash_reporting" },
+    { "domain": "crashlytics.com", "category": "crash_reporting" },
+    { "domain": "graph.facebook.com", "category": "social_tracking" },
+    { "domain": "connect.facebook.net", "category": "social_tracking" },
+    { "domain": "ads.tiktok.com", "category": "advertising" },
+    { "domain": "analytics.tiktok.com", "category": "analytics" },
+    { "domain": "adjust.com", "category": "attribution" },
+    { "domain": "appsflyer.com", "category": "attribution" },
+    { "domain": "branch.io", "category": "attribution" },
+    { "domain": "mixpanel.com", "category": "analytics" },
+    { "domain": "amplitude.com", "category": "analytics" },
+    { "domain": "segment.io", "category": "analytics" },
+    { "domain": "segment.com", "category": "analytics" },
+    { "domain": "flurry.com", "category": "analytics" },
+    { "domain": "unityads.unity3d.com", "category": "advertising" },
+    { "domain": "applovin.com", "category": "advertising" },
+    { "domain": "vungle.com", "category": "advertising" },
+    { "domain": "chartboost.com", "category": "advertising" },
+    { "domain": "ironsrc.com", "category": "advertising" },
+    { "domain": "scorecardresearch.com", "category": "analytics" },
+    { "domain": "tracker.example", "category": "test_rule" }
+  ]
+}

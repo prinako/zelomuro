@@ -62,6 +62,55 @@ class FirewallRepositoryImpl implements FirewallRepository {
   Future<void> clearFlows() => _dataSource.clearFlows();
 
   @override
+  Future<TrackerStatus> getTrackerStatus() async {
+    final s = await _dataSource.getTrackerStatus();
+    return TrackerStatus(
+      bundledRuleCount: s.bundledRuleCount,
+      trackerBlockingEnabled: s.trackerBlockingEnabled,
+      blockedTrackerCount: s.blockedTrackerCount,
+      allowedDomainOverrides: List<String>.unmodifiable(
+        s.allowedDomainOverrides,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setTrackerBlockingEnabled(bool enabled) =>
+      _dataSource.setTrackerBlockingEnabled(enabled);
+
+  @override
+  Future<void> allowDomain(String domain) => _dataSource.allowDomain(domain);
+
+  @override
+  Future<void> removeDomainOverride(String domain) =>
+      _dataSource.removeDomainOverride(domain);
+
+  @override
+  Future<List<TrackerAlert>> getTrackerAlerts({int limit = 200}) async {
+    final list = await _dataSource.getTrackerAlerts(limit);
+    return list.map(_mapAlert).toList(growable: false);
+  }
+
+  @override
+  Future<List<MonitoringGap>> getMonitoringGaps({int limit = 100}) async {
+    final list = await _dataSource.getMonitoringGaps(limit);
+    return list
+        .map(
+          (g) => MonitoringGap(
+            startedAt: DateTime.fromMillisecondsSinceEpoch(g.startedAtMs),
+            endedAt: g.endedAtMs != null
+                ? DateTime.fromMillisecondsSinceEpoch(g.endedAtMs!)
+                : null,
+            reason: g.reason,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> clearAlerts() => _dataSource.clearAlerts();
+
+  @override
   void listenStatusChanges(void Function(FirewallStatus status) onStatus) {
     _dataSource.setStatusListener((snapshot) => onStatus(_mapStatus(snapshot)));
   }
@@ -102,12 +151,7 @@ class FirewallRepositoryImpl implements FirewallRepository {
   TrafficFlow _mapFlow(TrafficFlowRecord record) {
     return TrafficFlow(
       timestamp: DateTime.fromMillisecondsSinceEpoch(record.timestampMs),
-      attribution: switch (record.attribution) {
-        FlowAttributionKind.app => AttributionKind.app,
-        FlowAttributionKind.sharedUid => AttributionKind.sharedUid,
-        FlowAttributionKind.unknown => AttributionKind.unknown,
-        FlowAttributionKind.unsupportedApi => AttributionKind.unsupportedApi,
-      },
+      attribution: _mapAttribution(record.attribution),
       packageName: record.packageName,
       appLabel: record.appLabel,
       sharedPackages: List<String>.unmodifiable(record.sharedPackages),
@@ -122,5 +166,29 @@ class FirewallRepositoryImpl implements FirewallRepository {
           : FirewallPolicyAction.allow,
       reason: record.reason,
     );
+  }
+
+  TrackerAlert _mapAlert(TrackerAlertRecord record) {
+    return TrackerAlert(
+      id: record.id,
+      timestamp: DateTime.fromMillisecondsSinceEpoch(record.timestampMs),
+      domain: record.domain,
+      matchedRule: record.matchedRule,
+      category: record.category,
+      attribution: _mapAttribution(record.attribution),
+      packageName: record.packageName,
+      appLabel: record.appLabel,
+      sharedPackages: List<String>.unmodifiable(record.sharedPackages),
+      overridden: record.overridden,
+    );
+  }
+
+  AttributionKind _mapAttribution(FlowAttributionKind kind) {
+    return switch (kind) {
+      FlowAttributionKind.app => AttributionKind.app,
+      FlowAttributionKind.sharedUid => AttributionKind.sharedUid,
+      FlowAttributionKind.unknown => AttributionKind.unknown,
+      FlowAttributionKind.unsupportedApi => AttributionKind.unsupportedApi,
+    };
   }
 }

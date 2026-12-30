@@ -7,14 +7,18 @@ import '../../../core/theme/status_colors.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../core/widgets/coverage_notice.dart';
 import '../../../core/widgets/metric_tile.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zelo_card.dart';
+import '../../../core/widgets/zelo_switch_tile.dart';
 import '../../../core/widgets/zelo_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../apps/presentation/apps_view_model.dart';
 import '../../firewall/domain/entities/firewall_models.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
 import '../../firewall/presentation/widgets/firewall_consent_dialog.dart';
+import '../../history/domain/timeline_event.dart';
+import '../../history/presentation/widgets/history_event_tile.dart';
 import '../../shell/presentation/shell_view_model.dart';
 
 /// Live Dashboard backed by real app inventory (M1) and local VpnService state (M2).
@@ -143,35 +147,77 @@ class DashboardScreen extends ConsumerWidget {
           ),
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           ZeloCard(
-            child: Row(
+            key: const Key('dashboard_tracker_card'),
+            padding: EdgeInsets.zero,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.visibility_off_outlined,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ZeloSwitchTile(
+                  leading: Icon(
+                    Icons.visibility_off_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: l10n.m3TrackerCardTitle,
+                  subtitle:
+                      '${l10n.m3TrackerRulesLoaded(fwState.trackerStatus.bundledRuleCount)} · ${l10n.m3TrackerBlockedCount(fwState.trackerStatus.blockedTrackerCount)}',
+                  value: fwState.trackerStatus.trackerBlockingEnabled,
+                  onChanged: fwVm.setTrackerBlockingEnabled,
                 ),
-                const SizedBox(width: ZelomuroSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.fwTrackersMetricTitle,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: ZelomuroSpacing.xs),
-                      StatusPill(
-                        label: l10n.fwTrackersMetricUnavailable,
-                        icon: Icons.schedule_outlined,
-                        tone: StatusPillTone.neutral,
-                        compact: true,
-                      ),
-                    ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZelomuroSpacing.lg,
+                    0,
+                    ZelomuroSpacing.lg,
+                    ZelomuroSpacing.md,
+                  ),
+                  child: Text(
+                    l10n.m3TrackerToggleSub,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: ZelomuroSpacing.sectionGap),
+          SectionHeader(
+            title: l10n.m3AlertsTitle,
+            count: fwState.alerts.length,
+          ),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          if (fwState.alerts.isEmpty)
+            ZeloCard(
+              padding: const EdgeInsets.all(ZelomuroSpacing.md),
+              child: Text(
+                l10n.m3AlertsEmpty,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            for (final alert in fwState.alerts.take(3)) ...[
+              HistoryEventTile(
+                event: TimelineEvent(
+                  id: 'dash-alert:${alert.id}',
+                  timestamp: alert.timestamp,
+                  origin: EventOrigin.observed,
+                  kind: TimelineEventKind.trackerBlocked,
+                  packageName: alert.packageName,
+                  appLabel: alert.appLabel,
+                  title: alert.domain,
+                  summary: alert.matchedRule,
+                  domain: alert.domain,
+                  matchedRule: alert.matchedRule,
+                  category: alert.category,
+                  overridden: alert.overridden,
+                ),
+                onAllowDomain: fwVm.allowDomain,
+                onReblockDomain: fwVm.removeDomainOverride,
+              ),
+              const SizedBox(height: ZelomuroSpacing.sm),
+            ],
           const SizedBox(height: ZelomuroSpacing.md),
           CoverageNotice(
             icon: Icons.info_outline,

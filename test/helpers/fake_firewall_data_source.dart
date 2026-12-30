@@ -21,6 +21,12 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
   FirewallStartResult startResult;
   final Map<String, FirewallAction> _rules = {};
   final List<TrafficFlowRecord> flows = [];
+  final List<TrackerAlertRecord> alerts = [];
+  final List<MonitoringGapRecord> gaps = [];
+  final Set<String> allowedOverrides = {};
+  bool trackerBlockingEnabled = true;
+  int bundledRuleCount = 26;
+  int blockedTrackerCount = 0;
   void Function(FirewallStatusSnapshot snapshot)? _listener;
 
   int startCalls = 0;
@@ -111,6 +117,80 @@ class FakeFirewallDataSource implements FirewallPlatformDataSource {
   @override
   Future<void> clearFlows() async {
     flows.clear();
+  }
+
+  @override
+  Future<TrackerRuleStatus> getTrackerStatus() async {
+    return TrackerRuleStatus(
+      bundledRuleCount: bundledRuleCount,
+      trackerBlockingEnabled: trackerBlockingEnabled,
+      blockedTrackerCount: blockedTrackerCount,
+      allowedDomainOverrides: allowedOverrides.toList()..sort(),
+    );
+  }
+
+  @override
+  Future<void> setTrackerBlockingEnabled(bool enabled) async {
+    trackerBlockingEnabled = enabled;
+  }
+
+  @override
+  Future<void> allowDomain(String domain) async {
+    allowedOverrides.add(domain);
+    for (var i = 0; i < alerts.length; i++) {
+      if (alerts[i].domain == domain) {
+        final a = alerts[i];
+        alerts[i] = TrackerAlertRecord(
+          id: a.id,
+          timestampMs: a.timestampMs,
+          domain: a.domain,
+          matchedRule: a.matchedRule,
+          category: a.category,
+          attribution: a.attribution,
+          sharedPackages: a.sharedPackages,
+          overridden: true,
+          packageName: a.packageName,
+          appLabel: a.appLabel,
+        );
+      }
+    }
+  }
+
+  @override
+  Future<void> removeDomainOverride(String domain) async {
+    allowedOverrides.remove(domain);
+    for (var i = 0; i < alerts.length; i++) {
+      if (alerts[i].domain == domain) {
+        final a = alerts[i];
+        alerts[i] = TrackerAlertRecord(
+          id: a.id,
+          timestampMs: a.timestampMs,
+          domain: a.domain,
+          matchedRule: a.matchedRule,
+          category: a.category,
+          attribution: a.attribution,
+          sharedPackages: a.sharedPackages,
+          overridden: false,
+          packageName: a.packageName,
+          appLabel: a.appLabel,
+        );
+      }
+    }
+  }
+
+  @override
+  Future<List<TrackerAlertRecord>> getTrackerAlerts(int limit) async {
+    return alerts.take(limit).toList();
+  }
+
+  @override
+  Future<List<MonitoringGapRecord>> getMonitoringGaps(int limit) async {
+    return gaps.take(limit).toList();
+  }
+
+  @override
+  Future<void> clearAlerts() async {
+    alerts.clear();
   }
 
   @override

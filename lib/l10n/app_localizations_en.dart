@@ -819,4 +819,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPrivacyStatementSubM2 =>
       'No backend, no telemetry, local-only VPN forwarding';
+
+  @override
+  String get m3TrackerCardTitle => 'Tracker protection (offline list)';
+
+  @override
+  String m3TrackerRulesLoaded(int count) {
+    return '$count local rules loaded · zero downloads';
+  }
+
+  @override
+  String m3TrackerBlockedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracker queries blocked',
+      one: '1 tracker query blocked',
+      zero: '0 tracker queries blocked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get m3TrackerToggleLabel => 'Block bundled tracker domains';
+
+  @override
+  String get m3TrackerToggleSub =>
+      'Applies to unencrypted DNS queries while the local VPN is active.';
+
+  @override
+  String get m3AlertsTitle => 'Explainable alerts';
+
+  @override
+  String m3AlertBlockedExplanation(String rule) {
+    return 'A connection matched a bundled tracker list ($rule). It was blocked. Review the rule or allow this destination.';
+  }
+
+  @override
+  String m3AlertOverriddenNote(String rule) {
+    return 'Allowed by your override ($rule). You can re-block it anytime.';
+  }
+
+  @override
+  String get m3AlertUncertaintyNote =>
+      'A tracker match does not prove spyware or which fields were sent.';
+
+  @override
+  String get m3AllowDomain => 'Allow domain';
+
+  @override
+  String get m3ReblockDomain => 'Re-block';
+
+  @override
+  String get m3AlertsEmpty => 'No tracker alerts in this session yet.';
+
+  @override
+  String get m3OverridesTitle => 'Allowed tracker overrides';
+
+  @override
+  String get m3OverridesEmpty => 'No overridden tracker domains.';
+
+  @override
+  String get m3RemoveOverride => 'Remove';
+
+  @override
+  String get m3TimelineTitle => 'Local timeline';
+
+  @override
+  String get m3TimelineSearchHint => 'Search events, apps, or domains';
+
+  @override
+  String get m3FilterAlerts => 'Alerts';
+
+  @override
+  String get m3PauseHistorySub =>
+      'Stops recording new inventory changes while paused (in memory only).';
+
+  @override
+  String get m3ClearHistory => 'Clear in-memory history';
+
+  @override
+  String get m3ClearHistoryDone => 'In-memory history cleared.';
+
+  @override
+  String get m3HistoryEmpty => 'No timeline events recorded yet.';
+
+  @override
+  String get m3HistoryEmptySub =>
+      'Changes between scans, tracker alerts, and VPN gaps appear here. Zelomuro never reconstructs events before monitoring began.';
+
+  @override
+  String get m3EventInstalled => 'App installed';
+
+  @override
+  String get m3EventUpdated => 'App updated';
+
+  @override
+  String get m3EventRemoved => 'App removed';
+
+  @override
+  String get m3EventPermissionChanged => 'Permission changed between scans';
+
+  @override
+  String get m3GapStopped => 'VPN stopped — traffic was unmonitored';
+
+  @override
+  String get m3GapRevoked => 'VPN revoked — traffic was unmonitored';
+
+  @override
+  String get m3GapOngoing => 'Ongoing gap';
+
+  @override
+  String get m3AppTimelineTitle => 'Per-app timeline';
+
+  @override
+  String get m3AppTimelineEmpty =>
+      'No observed changes or alerts for this app in the current session.';
+
+  @override
+  String get m3PersistentStorageLabel => 'Encrypted disk storage';
+
+  @override
+  String get m3PersistentStorageSub =>
+      'Arrives in milestone 4. All milestone 3 data stays in memory only.';
 }

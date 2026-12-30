@@ -7,6 +7,7 @@ import '../../../core/theme/typography.dart';
 import '../../../core/utils/format_bytes.dart';
 import '../../../core/widgets/coverage_notice.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zelo_card.dart';
 import '../../../core/widgets/zelo_switch_tile.dart';
@@ -14,8 +15,8 @@ import '../../../core/widgets/zelo_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../firewall/domain/entities/firewall_models.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
-
-enum _FlowFilter { all, allowed, blocked, unknown }
+import '../../history/presentation/history_view_model.dart';
+import '../../history/presentation/widgets/history_event_tile.dart';
 
 class ActivityScreen extends ConsumerStatefulWidget {
   const ActivityScreen({super.key});
@@ -25,7 +26,13 @@ class ActivityScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
-  _FlowFilter _filter = _FlowFilter.all;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,29 +40,50 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final textTheme = Theme.of(context).textTheme;
     final fwAsync = ref.watch(firewallViewModelProvider);
     final fwVm = ref.read(firewallViewModelProvider.notifier);
+    final histState = ref.watch(historyViewModelProvider);
+    final histVm = ref.read(historyViewModelProvider.notifier);
+
     final fwState = fwAsync.asData?.value ?? const FirewallViewState();
     final loggingEnabled = fwState.status.loggingEnabled;
 
-    final filtered = fwState.flows.where((flow) {
-      return switch (_filter) {
-        _FlowFilter.all => true,
-        _FlowFilter.allowed => flow.action == FirewallPolicyAction.allow,
-        _FlowFilter.blocked => flow.action == FirewallPolicyAction.block,
-        _FlowFilter.unknown => flow.attribution != AttributionKind.app,
-      };
-    }).toList();
+    final timeline = combineTimelineEvents(
+      inventoryEvents: histState.inventoryEvents,
+      alerts: fwState.alerts,
+      gaps: fwState.gaps,
+      query: histState.searchQuery,
+      filter: histState.filter,
+    );
+
+    final query = histState.searchQuery.trim().toLowerCase();
+    final matchingFlows = query.isEmpty
+        ? fwState.flows
+        : fwState.flows.where((f) {
+            final hay = [
+              f.destinationIp,
+              f.domain ?? '',
+              f.appLabel ?? '',
+              f.packageName ?? '',
+            ].join(' ').toLowerCase();
+            return hay.contains(query);
+          }).toList();
 
     return Scaffold(
       appBar: ZeloTopBar(title: l10n.activityTitle),
       body: ListView(
         padding: const EdgeInsets.all(ZelomuroSpacing.pageMargin),
         children: [
-          Text(l10n.flowLogTitle, style: textTheme.titleMedium),
-          const SizedBox(height: ZelomuroSpacing.sm),
           ZeloCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                ZeloSwitchTile(
+                  key: const Key('history_pause_toggle'),
+                  title: l10n.settingsHistoryPause,
+                  subtitle: l10n.m3PauseHistorySub,
+                  value: histState.isPaused,
+                  onChanged: histVm.setPaused,
+                ),
+                const Divider(),
                 ZeloSwitchTile(
                   key: const Key('flow_log_toggle'),
                   title: l10n.flowLogEnable,
@@ -76,11 +104,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         label: Text(l10n.actionRefresh),
                       ),
                       TextButton.icon(
-                        onPressed: fwState.flows.isEmpty
+                        onPressed: timeline.isEmpty && fwState.flows.isEmpty
                             ? null
-                            : fwVm.clearFlows,
+                            : () async {
+                                histVm.clearHistory();
+                                await fwVm.clearAlerts();
+                                await fwVm.clearFlows();
+                              },
                         icon: const Icon(Icons.delete_outline, size: 18),
-                        label: Text(l10n.flowLogClear),
+                        label: Text(l10n.m3ClearHistory),
                       ),
                     ],
                   ),
@@ -90,42 +122,83 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           const SizedBox(height: ZelomuroSpacing.md),
           CoverageNotice(
-            icon: Icons.history_toggle_off_outlined,
-            text: l10n.flowLogHistoryLimitNote,
+            icon: Icons.memory_outlined,
+            text: l10n.m3PersistentStorageSub,
           ),
           const SizedBox(height: ZelomuroSpacing.lg),
+          TextField(
+            key: const Key('activity_search_field'),
+            controller: _searchController,
+            onChanged: histVm.setSearchQuery,
+            decoration: InputDecoration(
+              hintText: l10n.m3TimelineSearchHint,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: histState.searchQuery.isNotEmpty
+                  ? IconButton(
+                      tooltip: l10n.actionClearSearch,
+                      onPressed: () {
+                        _searchController.clear();
+                        histVm.setSearchQuery('');
+                      },
+                      icon: const Icon(Icons.close),
+                    )
+                  : null,
+            ),
+          ),
+          const SizedBox(height: ZelomuroSpacing.sm),
           Wrap(
             spacing: ZelomuroSpacing.sm,
             runSpacing: ZelomuroSpacing.sm,
             children: [
               for (final entry in [
-                (_FlowFilter.all, l10n.flowLogFilterAll),
-                (_FlowFilter.allowed, l10n.flowLogFilterAllowed),
-                (_FlowFilter.blocked, l10n.flowLogFilterBlocked),
-                (_FlowFilter.unknown, l10n.flowLogFilterUnknown),
+                (TimelineFilter.all, l10n.activityFilterAll),
+                (TimelineFilter.observed, l10n.activityFilterObserved),
+                (TimelineFilter.inferred, l10n.activityFilterInferred),
+                (TimelineFilter.alerts, l10n.m3FilterAlerts),
+                (TimelineFilter.gaps, l10n.activityFilterGaps),
               ])
                 ChoiceChip(
                   label: Text(entry.$2),
-                  selected: _filter == entry.$1,
-                  onSelected: (_) => setState(() => _filter = entry.$1),
+                  selected: histState.filter == entry.$1,
+                  onSelected: (_) => histVm.setFilter(entry.$1),
                 ),
             ],
           ),
           const SizedBox(height: ZelomuroSpacing.lg),
-          if (!loggingEnabled && fwState.flows.isEmpty)
+          SectionHeader(title: l10n.m3TimelineTitle, count: timeline.length),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          if (timeline.isEmpty)
+            EmptyState(
+              icon: Icons.timeline_outlined,
+              title: l10n.m3HistoryEmpty,
+              subtitle: l10n.m3HistoryEmptySub,
+            )
+          else
+            for (final event in timeline) ...[
+              HistoryEventTile(
+                event: event,
+                onAllowDomain: fwVm.allowDomain,
+                onReblockDomain: fwVm.removeDomainOverride,
+              ),
+              const SizedBox(height: ZelomuroSpacing.sm),
+            ],
+          const SizedBox(height: ZelomuroSpacing.sectionGap),
+          Text(l10n.flowLogTitle, style: textTheme.titleMedium),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          if (!loggingEnabled && matchingFlows.isEmpty)
             EmptyState(
               icon: Icons.visibility_off_outlined,
               title: l10n.flowLogDisabledState,
               subtitle: l10n.flowLogDisabledSub,
             )
-          else if (filtered.isEmpty)
+          else if (matchingFlows.isEmpty)
             EmptyState(
-              icon: Icons.timeline_outlined,
+              icon: Icons.swap_vert_outlined,
               title: l10n.flowLogEmptyState,
               subtitle: l10n.flowLogEmptySub,
             )
           else
-            for (final flow in filtered) ...[
+            for (final flow in matchingFlows) ...[
               _FlowCard(flow: flow),
               const SizedBox(height: ZelomuroSpacing.sm),
             ],
@@ -178,6 +251,7 @@ class _FlowCard extends StatelessWidget {
     final reasonText = switch (flow.reason) {
       'user_rule_block' => l10n.flowReasonUserBlock,
       'shared_uid_rule_block' => l10n.flowReasonSharedBlock,
+      'tracker_rule_block' => l10n.m3TrackerCardTitle,
       'default_allow' => l10n.flowReasonDefaultAllow,
       'unknown_uid_allowed' => l10n.flowReasonUnknownAllow,
       'shared_uid_allowed' => l10n.flowReasonSharedAllow,

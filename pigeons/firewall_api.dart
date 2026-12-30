@@ -81,6 +81,58 @@ class TrafficFlowRecord {
   final String reason;
 }
 
+class TrackerRuleStatus {
+  const TrackerRuleStatus({
+    required this.bundledRuleCount,
+    required this.trackerBlockingEnabled,
+    required this.blockedTrackerCount,
+    required this.allowedDomainOverrides,
+  });
+
+  final int bundledRuleCount;
+  final bool trackerBlockingEnabled;
+  final int blockedTrackerCount;
+  final List<String> allowedDomainOverrides;
+}
+
+class TrackerAlertRecord {
+  const TrackerAlertRecord({
+    required this.id,
+    required this.timestampMs,
+    required this.domain,
+    required this.matchedRule,
+    required this.category,
+    required this.attribution,
+    required this.sharedPackages,
+    required this.overridden,
+    this.packageName,
+    this.appLabel,
+  });
+
+  final String id;
+  final int timestampMs;
+  final String domain;
+  final String matchedRule;
+  final String category;
+  final FlowAttributionKind attribution;
+  final String? packageName;
+  final String? appLabel;
+  final List<String> sharedPackages;
+  final bool overridden;
+}
+
+class MonitoringGapRecord {
+  const MonitoringGapRecord({
+    required this.startedAtMs,
+    required this.reason,
+    this.endedAtMs,
+  });
+
+  final int startedAtMs;
+  final int? endedAtMs;
+  final String reason;
+}
+
 @HostApi()
 abstract class FirewallHostApi {
   FirewallStatusSnapshot getStatus();
@@ -99,6 +151,20 @@ abstract class FirewallHostApi {
   List<TrafficFlowRecord> getRecentFlows(int limit);
 
   void clearFlows();
+
+  TrackerRuleStatus getTrackerStatus();
+
+  void setTrackerBlockingEnabled(bool enabled);
+
+  void allowDomain(String domain);
+
+  void removeDomainOverride(String domain);
+
+  List<TrackerAlertRecord> getTrackerAlerts(int limit);
+
+  List<MonitoringGapRecord> getMonitoringGaps(int limit);
+
+  void clearAlerts();
 }
 
 @FlutterApi()

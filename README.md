@@ -4,7 +4,7 @@
 
 Zelomuro is an Android-first, local-only privacy application built with Flutter (MVVM + Clean Architecture + Riverpod) and Kotlin native integration via Pigeon.
 
-> **Current status (milestone 2 — local firewall & inventory, in memory):** Installed application inventory, permission review, and a stock-Android local `VpnService` firewall (per-app allow/block rules, system DNS preserved, optional 500-entry live flow log) are implemented strictly in memory. Tracker lists, persistent history, and encrypted storage (M3–M4) are **not implemented yet**.
+> **Current status (milestone 3 — local firewall, tracker rules & in-memory history):** Installed app inventory, permission review, stock-Android local `VpnService` firewall, curated offline tracker rules with explainable alerts and one-tap undo, monitoring gap tracking, and a searchable unified/per-app timeline are implemented strictly in memory. Encrypted disk persistence and local rule imports (M4) are **not implemented yet**.
 
 ## Privacy guarantees
 

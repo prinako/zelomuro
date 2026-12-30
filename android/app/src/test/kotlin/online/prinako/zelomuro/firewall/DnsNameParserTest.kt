@@ -46,4 +46,16 @@ class DnsNameParserTest {
         )
         assertNull(DnsNameParser.extractQueryDomain(badLen, 0, badLen.size))
     }
+
+    @Test
+    fun buildsDnsRefusedResponse() {
+        val query = buildDnsQuery("tracker", "example")
+        val response = DnsNameParser.buildDnsRefusedResponse(query, 0, query.size)!!
+        assertEquals(query.size, response.size)
+        // QR bit (0x80) set in byte 2.
+        assertEquals(0x80, response[2].toInt() and 0x80)
+        // RA=1 and RCODE=5 (REFUSED) in byte 3.
+        assertEquals(0x85, response[3].toInt() and 0xFF)
+        assertNull(DnsNameParser.buildDnsRefusedResponse(ByteArray(4), 0, 4))
+    }
 }

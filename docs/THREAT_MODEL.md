@@ -51,6 +51,15 @@ This threat model covers Zelomuro `0.1.0+1` through **Milestone 2**: the local-o
 | Unintended Telemetry via `INTERNET` | I | Adding `INTERNET` for VPN forwarding enables accidental app-initiated traffic | Zero HTTP/analytics/Firebase/Play Services dependencies; bundled fonts only; all sockets created strictly inside `UdpForwarder`/`TcpForwarder` in response to TUN packets. | Must be independently verified with packet capture against a device baseline (M5). |
 | Payload Disclosure | I | Sensitive packet contents stored or leaked | Zero packet payload storage; optional flow log (OFF by default) records metadata only in a 500-entry in-memory ring buffer; clearable anytime; backups disabled. | In-memory inspection on rooted devices is out of scope. |
 
+## M3 Tracker Rules & History Threats
+
+| Threat | Category | Scenario | Mitigation in M3 | Residual Risk |
+| :--- | :--- | :--- | :--- | :--- |
+| Over-broad Domain Match | T/R | Rule `doubleclick.net` erroneously blocks `notdoubleclick.net` | `TrackerRuleMatcher` matches strictly on label boundaries (`domain == rule \|\| domain.endsWith(".$rule")`). | Shared hosting/CDN domains can still serve mixed content; user has one-tap **Allow domain** undo. |
+| Malformed Rule File | D | Corrupted JSON replaces valid rule set with empty rules | `loadFromJson` validates schema version, domain syntax, and non-empty rules before swapping; preserves previous rules on any failure. | Low. |
+| False Historical Claims | R | App fabricates events prior to installation or during stopped VPN intervals | `InventoryDiffEngine` emits zero events on first scan; `MonitoringGapTracker` explicitly logs `vpn_stopped` / `vpn_revoked` gaps; permission diffs are labeled *inferred*. | Low. |
+| Alarmist Spyware Claims | R | User interprets a single tracker match as proof of spyware | Every alert states *"A tracker match does not prove spyware or which fields were sent"* and provides an immediate undo button. | Low. |
+
 ## Residual Risks & Honest Limits
 
 - **No active network protection**: M1 cannot block or inspect traffic.

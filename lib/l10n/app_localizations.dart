@@ -1539,6 +1539,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No backend, no telemetry, local-only VPN forwarding'**
   String get settingsPrivacyStatementSubM2;
+
+  /// No description provided for @m3TrackerCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker protection (offline list)'**
+  String get m3TrackerCardTitle;
+
+  /// No description provided for @m3TrackerRulesLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} local rules loaded · zero downloads'**
+  String m3TrackerRulesLoaded(int count);
+
+  /// No description provided for @m3TrackerBlockedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 tracker queries blocked} =1{1 tracker query blocked} other{{count} tracker queries blocked}}'**
+  String m3TrackerBlockedCount(int count);
+
+  /// No description provided for @m3TrackerToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Block bundled tracker domains'**
+  String get m3TrackerToggleLabel;
+
+  /// No description provided for @m3TrackerToggleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to unencrypted DNS queries while the local VPN is active.'**
+  String get m3TrackerToggleSub;
+
+  /// No description provided for @m3AlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explainable alerts'**
+  String get m3AlertsTitle;
+
+  /// No description provided for @m3AlertBlockedExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection matched a bundled tracker list ({rule}). It was blocked. Review the rule or allow this destination.'**
+  String m3AlertBlockedExplanation(String rule);
+
+  /// No description provided for @m3AlertOverriddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed by your override ({rule}). You can re-block it anytime.'**
+  String m3AlertOverriddenNote(String rule);
+
+  /// No description provided for @m3AlertUncertaintyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A tracker match does not prove spyware or which fields were sent.'**
+  String get m3AlertUncertaintyNote;
+
+  /// No description provided for @m3AllowDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow domain'**
+  String get m3AllowDomain;
+
+  /// No description provided for @m3ReblockDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-block'**
+  String get m3ReblockDomain;
+
+  /// No description provided for @m3AlertsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracker alerts in this session yet.'**
+  String get m3AlertsEmpty;
+
+  /// No description provided for @m3OverridesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed tracker overrides'**
+  String get m3OverridesTitle;
+
+  /// No description provided for @m3OverridesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No overridden tracker domains.'**
+  String get m3OverridesEmpty;
+
+  /// No description provided for @m3RemoveOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get m3RemoveOverride;
+
+  /// No description provided for @m3TimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local timeline'**
+  String get m3TimelineTitle;
+
+  /// No description provided for @m3TimelineSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search events, apps, or domains'**
+  String get m3TimelineSearchHint;
+
+  /// No description provided for @m3FilterAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get m3FilterAlerts;
+
+  /// No description provided for @m3PauseHistorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops recording new inventory changes while paused (in memory only).'**
+  String get m3PauseHistorySub;
+
+  /// No description provided for @m3ClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear in-memory history'**
+  String get m3ClearHistory;
+
+  /// No description provided for @m3ClearHistoryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'In-memory history cleared.'**
+  String get m3ClearHistoryDone;
+
+  /// No description provided for @m3HistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No timeline events recorded yet.'**
+  String get m3HistoryEmpty;
+
+  /// No description provided for @m3HistoryEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes between scans, tracker alerts, and VPN gaps appear here. Zelomuro never reconstructs events before monitoring began.'**
+  String get m3HistoryEmptySub;
+
+  /// No description provided for @m3EventInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'App installed'**
+  String get m3EventInstalled;
+
+  /// No description provided for @m3EventUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'App updated'**
+  String get m3EventUpdated;
+
+  /// No description provided for @m3EventRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'App removed'**
+  String get m3EventRemoved;
+
+  /// No description provided for @m3EventPermissionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission changed between scans'**
+  String get m3EventPermissionChanged;
+
+  /// No description provided for @m3GapStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN stopped — traffic was unmonitored'**
+  String get m3GapStopped;
+
+  /// No description provided for @m3GapRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN revoked — traffic was unmonitored'**
+  String get m3GapRevoked;
+
+  /// No description provided for @m3GapOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing gap'**
+  String get m3GapOngoing;
+
+  /// No description provided for @m3AppTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-app timeline'**
+  String get m3AppTimelineTitle;
+
+  /// No description provided for @m3AppTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No observed changes or alerts for this app in the current session.'**
+  String get m3AppTimelineEmpty;
+
+  /// No description provided for @m3PersistentStorageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted disk storage'**
+  String get m3PersistentStorageLabel;
+
+  /// No description provided for @m3PersistentStorageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives in milestone 4. All milestone 3 data stays in memory only.'**
+  String get m3PersistentStorageSub;
 }
 
 class _AppLocalizationsDelegate

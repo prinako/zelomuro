@@ -49,7 +49,20 @@ class ZelomuroVpnService : VpnService() {
         super.onCreate()
         connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         uidResolver = FirewallController.ensureResolver(this)
+        loadBundledTrackerRules()
         createNotificationChannel()
+    }
+
+    private fun loadBundledTrackerRules() {
+        if (FirewallController.trackerMatcher.bundledRuleCount() > 0) return
+        try {
+            val json = resources.openRawResource(online.prinako.zelomuro.R.raw.bundled_tracker_rules)
+                .bufferedReader()
+                .use { it.readText() }
+            FirewallController.trackerMatcher.loadFromJson(json)
+        } catch (_: Throwable) {
+            // Preserve empty/previous rule set on failure.
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -220,6 +233,44 @@ class ZelomuroVpnService : VpnService() {
             }
             recordFlow(packet, attribution, observableDomain, decision)
             return
+        }
+
+        // Check bundled offline tracker list on unencrypted DNS queries.
+        if (observableDomain != null) {
+            val matchedRule = FirewallController.trackerMatcher.matchDomain(observableDomain)
+            if (matchedRule != null) {
+                val trackerDecision = PolicyEngine.Decision(
+                    action = PolicyEngine.DecisionAction.BLOCK,
+                    reason = "tracker_rule_block",
+                )
+                FirewallController.policyEngine.recordBlocked(packet.totalLength.toLong())
+                FirewallController.trackerMatcher.recordBlockedAlert(
+                    timestampMs = System.currentTimeMillis(),
+                    rawDomain = observableDomain,
+                    rule = matchedRule,
+                    attribution = attribution.kind,
+                    packageName = attribution.packageName,
+                    appLabel = attribution.appLabel,
+                    sharedPackages = attribution.sharedPackages,
+                )
+                val refused = DnsNameParser.buildDnsRefusedResponse(
+                    raw,
+                    packet.payloadOffset,
+                    packet.payloadLength,
+                )
+                if (refused != null) {
+                    val replyPacket = PacketParser.buildUdpPacket(
+                        srcAddress = packet.dstAddress,
+                        dstAddress = packet.srcAddress,
+                        srcPort = packet.dstPort,
+                        dstPort = packet.srcPort,
+                        payload = refused,
+                    )
+                    writeTunDirect(replyPacket)
+                }
+                recordFlow(packet, attribution, observableDomain, trackerDecision)
+                return
+            }
         }
 
         FirewallController.policyEngine.recordAllowed(packet.totalLength.toLong())

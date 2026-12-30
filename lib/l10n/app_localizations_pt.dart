@@ -825,4 +825,128 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsPrivacyStatementSubM2 =>
       'Sem servidor, sem telemetria, encaminhamento VPN local';
+
+  @override
+  String get m3TrackerCardTitle => 'Proteção contra rastreadores (lista local)';
+
+  @override
+  String m3TrackerRulesLoaded(int count) {
+    return '$count regras locais carregadas · sem downloads';
+  }
+
+  @override
+  String m3TrackerBlockedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count consultas bloqueadas',
+      one: '1 consulta bloqueada',
+      zero: '0 consultas bloqueadas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get m3TrackerToggleLabel =>
+      'Bloquear domínios rastreadores empacotados';
+
+  @override
+  String get m3TrackerToggleSub =>
+      'Aplica-se a consultas DNS não criptografadas com a VPN local ativa.';
+
+  @override
+  String get m3AlertsTitle => 'Alertas explicáveis';
+
+  @override
+  String m3AlertBlockedExplanation(String rule) {
+    return 'Uma conexão correspondeu a uma lista local de rastreadores ($rule). Foi bloqueada. Revise a regra ou permita este destino.';
+  }
+
+  @override
+  String m3AlertOverriddenNote(String rule) {
+    return 'Permitido pela sua exceção ($rule). Você pode bloquear novamente.';
+  }
+
+  @override
+  String get m3AlertUncertaintyNote =>
+      'Uma correspondência de rastreador não prova spyware nem quais dados foram enviados.';
+
+  @override
+  String get m3AllowDomain => 'Permitir domínio';
+
+  @override
+  String get m3ReblockDomain => 'Bloquear novamente';
+
+  @override
+  String get m3AlertsEmpty => 'Nenhum alerta de rastreador nesta sessão ainda.';
+
+  @override
+  String get m3OverridesTitle => 'Exceções de rastreadores permitidos';
+
+  @override
+  String get m3OverridesEmpty => 'Nenhum domínio rastreador liberado.';
+
+  @override
+  String get m3RemoveOverride => 'Remover';
+
+  @override
+  String get m3TimelineTitle => 'Linha do tempo local';
+
+  @override
+  String get m3TimelineSearchHint => 'Buscar eventos, apps ou domínios';
+
+  @override
+  String get m3FilterAlerts => 'Alertas';
+
+  @override
+  String get m3PauseHistorySub =>
+      'Interrompe o registro de novas mudanças de inventário (apenas na memória).';
+
+  @override
+  String get m3ClearHistory => 'Limpar histórico da memória';
+
+  @override
+  String get m3ClearHistoryDone => 'Histórico em memória limpo.';
+
+  @override
+  String get m3HistoryEmpty => 'Nenhum evento registrado ainda.';
+
+  @override
+  String get m3HistoryEmptySub =>
+      'Mudanças entre varreduras, alertas de rastreador e lacunas da VPN aparecem aqui. O Zelomuro nunca reconstrói eventos anteriores ao monitoramento.';
+
+  @override
+  String get m3EventInstalled => 'App instalado';
+
+  @override
+  String get m3EventUpdated => 'App atualizado';
+
+  @override
+  String get m3EventRemoved => 'App removido';
+
+  @override
+  String get m3EventPermissionChanged => 'Permissão alterada entre varreduras';
+
+  @override
+  String get m3GapStopped => 'VPN parada — tráfego sem monitoramento';
+
+  @override
+  String get m3GapRevoked => 'VPN revogada — tráfego sem monitoramento';
+
+  @override
+  String get m3GapOngoing => 'Lacuna em aberto';
+
+  @override
+  String get m3AppTimelineTitle => 'Linha do tempo do app';
+
+  @override
+  String get m3AppTimelineEmpty =>
+      'Nenhuma mudança ou alerta observado para este app nesta sessão.';
+
+  @override
+  String get m3PersistentStorageLabel => 'Armazenamento criptografado em disco';
+
+  @override
+  String get m3PersistentStorageSub =>
+      'Chega no marco 4. Todos os dados do marco 3 ficam apenas na memória.';
 }

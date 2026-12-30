@@ -20,6 +20,20 @@ class FirewallHostApiImpl(
 
     init {
         FirewallController.ensureResolver(activity)
+        ensureBundledRulesLoaded()
+    }
+
+    private fun ensureBundledRulesLoaded() {
+        if (FirewallController.trackerMatcher.bundledRuleCount() > 0) return
+        try {
+            val json = activity.resources
+                .openRawResource(online.prinako.zelomuro.R.raw.bundled_tracker_rules)
+                .bufferedReader()
+                .use { it.readText() }
+            FirewallController.trackerMatcher.loadFromJson(json)
+        } catch (_: Throwable) {
+            // Preserve previous rules on error.
+        }
     }
 
     override fun getStatus(): FirewallStatusSnapshot {
@@ -142,6 +156,67 @@ class FirewallHostApiImpl(
 
     override fun clearFlows() {
         FirewallController.flowBuffer.clear()
+    }
+
+    override fun getTrackerStatus(): TrackerRuleStatus {
+        val matcher = FirewallController.trackerMatcher
+        return TrackerRuleStatus(
+            bundledRuleCount = matcher.bundledRuleCount().toLong(),
+            trackerBlockingEnabled = matcher.isEnabled(),
+            blockedTrackerCount = matcher.blockedTrackerCount(),
+            allowedDomainOverrides = matcher.getAllowOverrides(),
+        )
+    }
+
+    override fun setTrackerBlockingEnabled(enabled: Boolean) {
+        FirewallController.trackerMatcher.setEnabled(enabled)
+        FirewallController.emitStatus()
+    }
+
+    override fun allowDomain(domain: String) {
+        FirewallController.trackerMatcher.allowDomain(domain)
+        FirewallController.emitStatus()
+    }
+
+    override fun removeDomainOverride(domain: String) {
+        FirewallController.trackerMatcher.removeDomainOverride(domain)
+        FirewallController.emitStatus()
+    }
+
+    override fun getTrackerAlerts(limit: Long): List<TrackerAlertRecord> {
+        return FirewallController.trackerMatcher.getAlerts(limit.toInt().coerceIn(0, 200)).map { entry ->
+            TrackerAlertRecord(
+                id = entry.id,
+                timestampMs = entry.timestampMs,
+                domain = entry.domain,
+                matchedRule = entry.matchedRule,
+                category = entry.category,
+                attribution = when (entry.attribution) {
+                    PolicyEngine.AttributionKind.APP -> FlowAttributionKind.APP
+                    PolicyEngine.AttributionKind.SHARED_UID -> FlowAttributionKind.SHARED_UID
+                    PolicyEngine.AttributionKind.UNKNOWN -> FlowAttributionKind.UNKNOWN
+                    PolicyEngine.AttributionKind.UNSUPPORTED_API -> FlowAttributionKind.UNSUPPORTED_API
+                },
+                packageName = entry.packageName,
+                appLabel = entry.appLabel,
+                sharedPackages = entry.sharedPackages,
+                overridden = entry.overridden,
+            )
+        }
+    }
+
+    override fun getMonitoringGaps(limit: Long): List<MonitoringGapRecord> {
+        return FirewallController.gapTracker.snapshot(limit.toInt().coerceIn(0, 100)).map { gap ->
+            MonitoringGapRecord(
+                startedAtMs = gap.startedAtMs,
+                endedAtMs = gap.endedAtMs,
+                reason = gap.reason,
+            )
+        }
+    }
+
+    override fun clearAlerts() {
+        FirewallController.trackerMatcher.clearAlerts()
     }
 
     fun dispose() {

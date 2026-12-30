@@ -9,6 +9,9 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zelo_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../firewall/presentation/firewall_view_model.dart';
+import '../../history/presentation/history_view_model.dart';
+import '../../history/presentation/widgets/history_event_tile.dart';
 import '../domain/entities/installed_app.dart';
 import '../domain/entities/settings_launch_result.dart';
 import 'apps_view_model.dart';
@@ -228,6 +231,8 @@ class _AppDetailBody extends StatelessWidget {
           icon: Icons.info_outline,
           text: l10n.appDetailPrivacyDashboardGuidance,
         ),
+        const SizedBox(height: ZelomuroSpacing.sectionGap),
+        _AppTimelineSection(packageName: app.packageName),
         const SizedBox(height: ZelomuroSpacing.xl),
       ],
     );
@@ -264,6 +269,58 @@ class _MetaRow extends StatelessWidget {
             textAlign: TextAlign.end,
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _AppTimelineSection extends ConsumerWidget {
+  const _AppTimelineSection({required this.packageName});
+
+  final String packageName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final histState = ref.watch(historyViewModelProvider);
+    final fwAsync = ref.watch(firewallViewModelProvider);
+    final fwVm = ref.read(firewallViewModelProvider.notifier);
+    final fwState = fwAsync.asData?.value ?? const FirewallViewState();
+
+    final events = combineTimelineEvents(
+      inventoryEvents: histState.inventoryEvents,
+      alerts: fwState.alerts,
+      gaps: const [],
+      packageName: packageName,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.m3AppTimelineTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: ZelomuroSpacing.sm),
+        if (events.isEmpty)
+          ZeloCard(
+            padding: const EdgeInsets.all(ZelomuroSpacing.md),
+            child: Text(
+              l10n.m3AppTimelineEmpty,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
+          for (final event in events) ...[
+            HistoryEventTile(
+              event: event,
+              onAllowDomain: fwVm.allowDomain,
+              onReblockDomain: fwVm.removeDomainOverride,
+            ),
+            const SizedBox(height: ZelomuroSpacing.sm),
+          ],
       ],
     );
   }

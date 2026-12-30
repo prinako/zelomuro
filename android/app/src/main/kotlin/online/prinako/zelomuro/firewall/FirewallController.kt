@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 object FirewallController {
     val policyEngine = PolicyEngine()
     val flowBuffer = FlowRingBuffer(capacity = 500)
+    val trackerMatcher = TrackerRuleMatcher(maxAlerts = 200)
+    val gapTracker = MonitoringGapTracker(capacity = 100)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val callbackScope = CoroutineScope(Dispatchers.Main)
@@ -58,7 +60,16 @@ object FirewallController {
         statusMessage = message
         if (newState == VpnTunnelState.ACTIVE && activeSinceMs == null) {
             activeSinceMs = System.currentTimeMillis()
+            gapTracker.closeOpenGap(activeSinceMs!!)
         } else if (resetStartTime || newState != VpnTunnelState.ACTIVE) {
+            if (activeSinceMs != null &&
+                (newState == VpnTunnelState.STOPPED || newState == VpnTunnelState.REVOKED)
+            ) {
+                gapTracker.startGap(
+                    System.currentTimeMillis(),
+                    if (newState == VpnTunnelState.REVOKED) "vpn_revoked" else "vpn_stopped",
+                )
+            }
             activeSinceMs = null
         }
         emitStatus()

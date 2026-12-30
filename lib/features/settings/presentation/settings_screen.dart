@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/app_preferences_view_model.dart';
 import '../../../core/theme/dimens.dart';
+import '../../../core/theme/typography.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zelo_card.dart';
 import '../../../core/widgets/zelo_switch_tile.dart';
 import '../../../core/widgets/zelo_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../firewall/presentation/firewall_view_model.dart';
+import '../../history/presentation/history_view_model.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import 'about_screen.dart';
 import 'privacy_screen.dart';
@@ -22,6 +25,12 @@ class SettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final prefs = ref.watch(appPreferencesProvider);
     final prefsVm = ref.read(appPreferencesProvider.notifier);
+    final histState = ref.watch(historyViewModelProvider);
+    final histVm = ref.read(historyViewModelProvider.notifier);
+    final fwAsync = ref.watch(firewallViewModelProvider);
+    final fwVm = ref.read(firewallViewModelProvider.notifier);
+    final fwState = fwAsync.asData?.value ?? const FirewallViewState();
+    final overrides = fwState.trackerStatus.allowedDomainOverrides;
 
     return Scaffold(
       appBar: ZeloTopBar(title: l10n.settingsTitle),
@@ -100,7 +109,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(width: ZelomuroSpacing.sm),
               StatusPill(
                 label: l10n.unavailableTag,
-                icon: Icons.schedule_outlined,
+                icon: Icons.memory_outlined,
                 compact: true,
               ),
             ],
@@ -111,28 +120,75 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ZeloSwitchTile(
+                  key: const Key('settings_tracker_toggle'),
+                  title: l10n.m3TrackerToggleLabel,
+                  subtitle: l10n.m3TrackerRulesLoaded(
+                    fwState.trackerStatus.bundledRuleCount,
+                  ),
+                  value: fwState.trackerStatus.trackerBlockingEnabled,
+                  onChanged: fwVm.setTrackerBlockingEnabled,
+                ),
+                const Divider(),
+                ZeloSwitchTile(
+                  key: const Key('settings_pause_history_toggle'),
                   title: l10n.settingsHistoryPause,
-                  subtitle: l10n.settingsHistoryUnavailable,
-                  value: true,
-                  onChanged: null,
+                  subtitle: l10n.m3PauseHistorySub,
+                  value: histState.isPaused,
+                  onChanged: histVm.setPaused,
                 ),
                 const Divider(),
                 ListTile(
-                  enabled: false,
-                  leading: const Icon(Icons.auto_delete_outlined),
-                  title: Text(l10n.settingsHistoryExpiry),
-                  subtitle: Text(l10n.settingsHistoryUnavailable),
-                ),
-                const Divider(),
-                ListTile(
-                  enabled: false,
                   leading: const Icon(Icons.delete_outline),
-                  title: Text(l10n.settingsHistoryDelete),
-                  subtitle: Text(l10n.settingsHistoryUnavailable),
+                  title: Text(l10n.m3ClearHistory),
+                  subtitle: Text(l10n.m3PersistentStorageSub),
+                  onTap: () async {
+                    histVm.clearHistory();
+                    await fwVm.clearAlerts();
+                    await fwVm.clearFlows();
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.m3ClearHistoryDone)),
+                    );
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  enabled: false,
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(l10n.m3PersistentStorageLabel),
+                  subtitle: Text(l10n.m3PersistentStorageSub),
                 ),
               ],
             ),
           ),
+          if (overrides.isNotEmpty) ...[
+            const SizedBox(height: ZelomuroSpacing.md),
+            Text(l10n.m3OverridesTitle, style: textTheme.titleMedium),
+            const SizedBox(height: ZelomuroSpacing.sm),
+            ZeloCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < overrides.length; i++) ...[
+                    ListTile(
+                      title: Text(
+                        overrides[i],
+                        style: ZelomuroTypography.mono(color: scheme.onSurface),
+                      ),
+                      trailing: TextButton(
+                        onPressed: () =>
+                            fwVm.removeDomainOverride(overrides[i]),
+                        child: Text(l10n.m3RemoveOverride),
+                      ),
+                    ),
+                    if (i < overrides.length - 1) const Divider(),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           Text(l10n.settingsPrivacySection, style: textTheme.titleMedium),
           const SizedBox(height: ZelomuroSpacing.sm),

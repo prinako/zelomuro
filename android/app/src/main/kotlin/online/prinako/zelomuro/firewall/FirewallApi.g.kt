@@ -468,6 +468,173 @@ data class TrafficFlowRecord (
     return "TrafficFlowRecord(timestampMs=$timestampMs, attribution=$attribution, packageName=$packageName, appLabel=$appLabel, sharedPackages=$sharedPackages, destinationIp=$destinationIp, destinationPort=$destinationPort, protocol=$protocol, domain=$domain, bytesOut=$bytesOut, bytesIn=$bytesIn, action=$action, reason=$reason)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TrackerRuleStatus (
+  val bundledRuleCount: Long,
+  val trackerBlockingEnabled: Boolean,
+  val blockedTrackerCount: Long,
+  val allowedDomainOverrides: List<String>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TrackerRuleStatus {
+      val bundledRuleCount = pigeonVar_list[0] as Long
+      val trackerBlockingEnabled = pigeonVar_list[1] as Boolean
+      val blockedTrackerCount = pigeonVar_list[2] as Long
+      val allowedDomainOverrides = pigeonVar_list[3] as List<String>
+      return TrackerRuleStatus(bundledRuleCount, trackerBlockingEnabled, blockedTrackerCount, allowedDomainOverrides)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      bundledRuleCount,
+      trackerBlockingEnabled,
+      blockedTrackerCount,
+      allowedDomainOverrides,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TrackerRuleStatus
+    return FirewallApiPigeonUtils.deepEquals(this.bundledRuleCount, other.bundledRuleCount) && FirewallApiPigeonUtils.deepEquals(this.trackerBlockingEnabled, other.trackerBlockingEnabled) && FirewallApiPigeonUtils.deepEquals(this.blockedTrackerCount, other.blockedTrackerCount) && FirewallApiPigeonUtils.deepEquals(this.allowedDomainOverrides, other.allowedDomainOverrides)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.bundledRuleCount)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.trackerBlockingEnabled)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.blockedTrackerCount)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.allowedDomainOverrides)
+    return result
+  }
+  override fun toString(): String {
+    return "TrackerRuleStatus(bundledRuleCount=$bundledRuleCount, trackerBlockingEnabled=$trackerBlockingEnabled, blockedTrackerCount=$blockedTrackerCount, allowedDomainOverrides=$allowedDomainOverrides)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TrackerAlertRecord (
+  val id: String,
+  val timestampMs: Long,
+  val domain: String,
+  val matchedRule: String,
+  val category: String,
+  val attribution: FlowAttributionKind,
+  val packageName: String? = null,
+  val appLabel: String? = null,
+  val sharedPackages: List<String>,
+  val overridden: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TrackerAlertRecord {
+      val id = pigeonVar_list[0] as String
+      val timestampMs = pigeonVar_list[1] as Long
+      val domain = pigeonVar_list[2] as String
+      val matchedRule = pigeonVar_list[3] as String
+      val category = pigeonVar_list[4] as String
+      val attribution = pigeonVar_list[5] as FlowAttributionKind
+      val packageName = pigeonVar_list[6] as String?
+      val appLabel = pigeonVar_list[7] as String?
+      val sharedPackages = pigeonVar_list[8] as List<String>
+      val overridden = pigeonVar_list[9] as Boolean
+      return TrackerAlertRecord(id, timestampMs, domain, matchedRule, category, attribution, packageName, appLabel, sharedPackages, overridden)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      timestampMs,
+      domain,
+      matchedRule,
+      category,
+      attribution,
+      packageName,
+      appLabel,
+      sharedPackages,
+      overridden,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TrackerAlertRecord
+    return FirewallApiPigeonUtils.deepEquals(this.id, other.id) && FirewallApiPigeonUtils.deepEquals(this.timestampMs, other.timestampMs) && FirewallApiPigeonUtils.deepEquals(this.domain, other.domain) && FirewallApiPigeonUtils.deepEquals(this.matchedRule, other.matchedRule) && FirewallApiPigeonUtils.deepEquals(this.category, other.category) && FirewallApiPigeonUtils.deepEquals(this.attribution, other.attribution) && FirewallApiPigeonUtils.deepEquals(this.packageName, other.packageName) && FirewallApiPigeonUtils.deepEquals(this.appLabel, other.appLabel) && FirewallApiPigeonUtils.deepEquals(this.sharedPackages, other.sharedPackages) && FirewallApiPigeonUtils.deepEquals(this.overridden, other.overridden)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.id)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.timestampMs)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.domain)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.matchedRule)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.category)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.attribution)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.packageName)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.appLabel)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.sharedPackages)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.overridden)
+    return result
+  }
+  override fun toString(): String {
+    return "TrackerAlertRecord(id=$id, timestampMs=$timestampMs, domain=$domain, matchedRule=$matchedRule, category=$category, attribution=$attribution, packageName=$packageName, appLabel=$appLabel, sharedPackages=$sharedPackages, overridden=$overridden)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class MonitoringGapRecord (
+  val startedAtMs: Long,
+  val endedAtMs: Long? = null,
+  val reason: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): MonitoringGapRecord {
+      val startedAtMs = pigeonVar_list[0] as Long
+      val endedAtMs = pigeonVar_list[1] as Long?
+      val reason = pigeonVar_list[2] as String
+      return MonitoringGapRecord(startedAtMs, endedAtMs, reason)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      startedAtMs,
+      endedAtMs,
+      reason,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as MonitoringGapRecord
+    return FirewallApiPigeonUtils.deepEquals(this.startedAtMs, other.startedAtMs) && FirewallApiPigeonUtils.deepEquals(this.endedAtMs, other.endedAtMs) && FirewallApiPigeonUtils.deepEquals(this.reason, other.reason)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.startedAtMs)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.endedAtMs)
+    result = 31 * result + FirewallApiPigeonUtils.deepHash(this.reason)
+    return result
+  }
+  override fun toString(): String {
+    return "MonitoringGapRecord(startedAtMs=$startedAtMs, endedAtMs=$endedAtMs, reason=$reason)"
+  }
+}
 private open class FirewallApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -511,6 +678,21 @@ private open class FirewallApiPigeonCodec : StandardMessageCodec() {
           TrafficFlowRecord.fromList(it)
         }
       }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TrackerRuleStatus.fromList(it)
+        }
+      }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TrackerAlertRecord.fromList(it)
+        }
+      }
+      139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          MonitoringGapRecord.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -548,6 +730,18 @@ private open class FirewallApiPigeonCodec : StandardMessageCodec() {
         stream.write(136)
         writeValue(stream, value.toList())
       }
+      is TrackerRuleStatus -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is TrackerAlertRecord -> {
+        stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is MonitoringGapRecord -> {
+        stream.write(139)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -564,6 +758,13 @@ interface FirewallHostApi {
   fun setFlowLoggingEnabled(enabled: Boolean)
   fun getRecentFlows(limit: Long): List<TrafficFlowRecord>
   fun clearFlows()
+  fun getTrackerStatus(): TrackerRuleStatus
+  fun setTrackerBlockingEnabled(enabled: Boolean)
+  fun allowDomain(domain: String)
+  fun removeDomainOverride(domain: String)
+  fun getTrackerAlerts(limit: Long): List<TrackerAlertRecord>
+  fun getMonitoringGaps(limit: Long): List<MonitoringGapRecord>
+  fun clearAlerts()
 
   companion object {
     /** The codec used by FirewallHostApi. */
@@ -697,6 +898,125 @@ interface FirewallHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.clearFlows()
+              listOf(null)
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.getTrackerStatus$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getTrackerStatus())
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.setTrackerBlockingEnabled$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setTrackerBlockingEnabled(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.allowDomain$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val domainArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.allowDomain(domainArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.removeDomainOverride$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val domainArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.removeDomainOverride(domainArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.getTrackerAlerts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val limitArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.getTrackerAlerts(limitArg))
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.getMonitoringGaps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val limitArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.getMonitoringGaps(limitArg))
+            } catch (exception: Throwable) {
+              FirewallApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.FirewallHostApi.clearAlerts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.clearAlerts()
               listOf(null)
             } catch (exception: Throwable) {
               FirewallApiPigeonUtils.wrapError(exception)

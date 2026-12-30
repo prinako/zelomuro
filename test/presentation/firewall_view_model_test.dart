@@ -111,4 +111,50 @@ void main() {
     await vm.clearFlows();
     expect(container.read(firewallViewModelProvider).value!.flows, isEmpty);
   });
+
+  test('supports tracker alert allow-domain undo and re-block', () async {
+    final fake = FakeFirewallDataSource();
+    fake.blockedTrackerCount = 1;
+    fake.alerts.add(
+      TrackerAlertRecord(
+        id: 'a1',
+        timestampMs: 1_700_000_000_000,
+        domain: 'ads.tracker.example',
+        matchedRule: 'tracker.example',
+        category: 'test_rule',
+        attribution: FlowAttributionKind.app,
+        packageName: 'example.app',
+        appLabel: 'Example App',
+        sharedPackages: const [],
+        overridden: false,
+      ),
+    );
+    final container = createContainer(fake);
+    final initial = await container.read(firewallViewModelProvider.future);
+    expect(initial.trackerStatus.bundledRuleCount, 26);
+    expect(initial.alerts.first.overridden, isFalse);
+
+    final vm = container.read(firewallViewModelProvider.notifier);
+    await vm.allowDomain('ads.tracker.example');
+    expect(
+      container.read(firewallViewModelProvider).value!.alerts.first.overridden,
+      isTrue,
+    );
+
+    await vm.removeDomainOverride('ads.tracker.example');
+    expect(
+      container.read(firewallViewModelProvider).value!.alerts.first.overridden,
+      isFalse,
+    );
+
+    await vm.setTrackerBlockingEnabled(false);
+    expect(
+      container
+          .read(firewallViewModelProvider)
+          .value!
+          .trackerStatus
+          .trackerBlockingEnabled,
+      isFalse,
+    );
+  });
 }

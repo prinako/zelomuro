@@ -91,6 +91,7 @@ void main() {
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('flow_log_toggle')), findsOneWidget);
+    expect(find.byKey(const Key('activity_search_field')), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -178,6 +179,43 @@ void main() {
     expect(find.text('Início'), findsOneWidget);
     expect(find.text('Firewall desligado'), findsWidgets);
     expect(find.text('Ajustes'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard shows explainable tracker alert with allow undo', (
+    tester,
+  ) async {
+    final fw = FakeFirewallDataSource();
+    fw.blockedTrackerCount = 1;
+    fw.alerts.add(
+      TrackerAlertRecord(
+        id: 'alert-1',
+        timestampMs: 1_700_000_000_000,
+        domain: 'ads.tracker.example',
+        matchedRule: 'tracker.example',
+        category: 'test_rule',
+        attribution: FlowAttributionKind.app,
+        packageName: 'example.alpha.notes',
+        appLabel: 'Alpha Notes',
+        sharedPackages: const [],
+        overridden: false,
+      ),
+    );
+    await tester.pumpWidget(_buildTestApp(firewallDataSource: fw));
+    await tester.pumpAndSettle();
+
+    final allowBtn = find.text('Allow domain');
+    await tester.scrollUntilVisible(
+      allowBtn,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
+    await tester.pumpAndSettle();
+    expect(allowBtn, findsOneWidget);
+
+    await tester.tap(allowBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Re-block'), findsOneWidget);
   });
 
   for (final locale in [const Locale('en'), const Locale('pt', 'BR')]) {

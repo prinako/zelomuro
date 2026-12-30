@@ -17,6 +17,20 @@ abstract interface class FirewallPlatformDataSource {
 
   Future<void> clearFlows();
 
+  Future<TrackerRuleStatus> getTrackerStatus();
+
+  Future<void> setTrackerBlockingEnabled(bool enabled);
+
+  Future<void> allowDomain(String domain);
+
+  Future<void> removeDomainOverride(String domain);
+
+  Future<List<TrackerAlertRecord>> getTrackerAlerts(int limit);
+
+  Future<List<MonitoringGapRecord>> getMonitoringGaps(int limit);
+
+  Future<void> clearAlerts();
+
   void setStatusListener(void Function(FirewallStatusSnapshot snapshot)? cb);
 }
 
@@ -63,6 +77,31 @@ class PigeonFirewallDataSource implements FirewallPlatformDataSource {
 
   @override
   Future<void> clearFlows() => _api.clearFlows();
+
+  @override
+  Future<TrackerRuleStatus> getTrackerStatus() => _api.getTrackerStatus();
+
+  @override
+  Future<void> setTrackerBlockingEnabled(bool enabled) =>
+      _api.setTrackerBlockingEnabled(enabled);
+
+  @override
+  Future<void> allowDomain(String domain) => _api.allowDomain(domain);
+
+  @override
+  Future<void> removeDomainOverride(String domain) =>
+      _api.removeDomainOverride(domain);
+
+  @override
+  Future<List<TrackerAlertRecord>> getTrackerAlerts(int limit) =>
+      _api.getTrackerAlerts(limit);
+
+  @override
+  Future<List<MonitoringGapRecord>> getMonitoringGaps(int limit) =>
+      _api.getMonitoringGaps(limit);
+
+  @override
+  Future<void> clearAlerts() => _api.clearAlerts();
 
   @override
   void setStatusListener(void Function(FirewallStatusSnapshot snapshot)? cb) {

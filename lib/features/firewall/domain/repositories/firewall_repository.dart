@@ -17,6 +17,20 @@ abstract interface class FirewallRepository {
 
   Future<void> clearFlows();
 
+  Future<TrackerStatus> getTrackerStatus();
+
+  Future<void> setTrackerBlockingEnabled(bool enabled);
+
+  Future<void> allowDomain(String domain);
+
+  Future<void> removeDomainOverride(String domain);
+
+  Future<List<TrackerAlert>> getTrackerAlerts({int limit = 200});
+
+  Future<List<MonitoringGap>> getMonitoringGaps({int limit = 100});
+
+  Future<void> clearAlerts();
+
   void listenStatusChanges(void Function(FirewallStatus status) onStatus);
 
   void stopListening();

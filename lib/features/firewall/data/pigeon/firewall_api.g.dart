@@ -379,6 +379,224 @@ class TrafficFlowRecord {
   }
 }
 
+class TrackerRuleStatus {
+  TrackerRuleStatus({
+    required this.bundledRuleCount,
+    required this.trackerBlockingEnabled,
+    required this.blockedTrackerCount,
+    required this.allowedDomainOverrides,
+  });
+
+  int bundledRuleCount;
+
+  bool trackerBlockingEnabled;
+
+  int blockedTrackerCount;
+
+  List<String> allowedDomainOverrides;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      bundledRuleCount,
+      trackerBlockingEnabled,
+      blockedTrackerCount,
+      allowedDomainOverrides,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TrackerRuleStatus decode(Object result) {
+    result as List<Object?>;
+    return TrackerRuleStatus(
+      bundledRuleCount: result[0]! as int,
+      trackerBlockingEnabled: result[1]! as bool,
+      blockedTrackerCount: result[2]! as int,
+      allowedDomainOverrides: (result[3]! as List<Object?>).cast<String>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TrackerRuleStatus || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(bundledRuleCount, other.bundledRuleCount) &&
+        _deepEquals(trackerBlockingEnabled, other.trackerBlockingEnabled) &&
+        _deepEquals(blockedTrackerCount, other.blockedTrackerCount) &&
+        _deepEquals(allowedDomainOverrides, other.allowedDomainOverrides);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TrackerRuleStatus(bundledRuleCount: $bundledRuleCount, trackerBlockingEnabled: $trackerBlockingEnabled, blockedTrackerCount: $blockedTrackerCount, allowedDomainOverrides: $allowedDomainOverrides)';
+  }
+}
+
+class TrackerAlertRecord {
+  TrackerAlertRecord({
+    required this.id,
+    required this.timestampMs,
+    required this.domain,
+    required this.matchedRule,
+    required this.category,
+    required this.attribution,
+    this.packageName,
+    this.appLabel,
+    required this.sharedPackages,
+    required this.overridden,
+  });
+
+  String id;
+
+  int timestampMs;
+
+  String domain;
+
+  String matchedRule;
+
+  String category;
+
+  FlowAttributionKind attribution;
+
+  String? packageName;
+
+  String? appLabel;
+
+  List<String> sharedPackages;
+
+  bool overridden;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      timestampMs,
+      domain,
+      matchedRule,
+      category,
+      attribution,
+      packageName,
+      appLabel,
+      sharedPackages,
+      overridden,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TrackerAlertRecord decode(Object result) {
+    result as List<Object?>;
+    return TrackerAlertRecord(
+      id: result[0]! as String,
+      timestampMs: result[1]! as int,
+      domain: result[2]! as String,
+      matchedRule: result[3]! as String,
+      category: result[4]! as String,
+      attribution: result[5]! as FlowAttributionKind,
+      packageName: result[6] as String?,
+      appLabel: result[7] as String?,
+      sharedPackages: (result[8]! as List<Object?>).cast<String>(),
+      overridden: result[9]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TrackerAlertRecord || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(timestampMs, other.timestampMs) &&
+        _deepEquals(domain, other.domain) &&
+        _deepEquals(matchedRule, other.matchedRule) &&
+        _deepEquals(category, other.category) &&
+        _deepEquals(attribution, other.attribution) &&
+        _deepEquals(packageName, other.packageName) &&
+        _deepEquals(appLabel, other.appLabel) &&
+        _deepEquals(sharedPackages, other.sharedPackages) &&
+        _deepEquals(overridden, other.overridden);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TrackerAlertRecord(id: $id, timestampMs: $timestampMs, domain: $domain, matchedRule: $matchedRule, category: $category, attribution: $attribution, packageName: $packageName, appLabel: $appLabel, sharedPackages: $sharedPackages, overridden: $overridden)';
+  }
+}
+
+class MonitoringGapRecord {
+  MonitoringGapRecord({
+    required this.startedAtMs,
+    this.endedAtMs,
+    required this.reason,
+  });
+
+  int startedAtMs;
+
+  int? endedAtMs;
+
+  String reason;
+
+  List<Object?> _toList() {
+    return <Object?>[startedAtMs, endedAtMs, reason];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static MonitoringGapRecord decode(Object result) {
+    result as List<Object?>;
+    return MonitoringGapRecord(
+      startedAtMs: result[0]! as int,
+      endedAtMs: result[1] as int?,
+      reason: result[2]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! MonitoringGapRecord || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(startedAtMs, other.startedAtMs) &&
+        _deepEquals(endedAtMs, other.endedAtMs) &&
+        _deepEquals(reason, other.reason);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'MonitoringGapRecord(startedAtMs: $startedAtMs, endedAtMs: $endedAtMs, reason: $reason)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -410,6 +628,15 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is TrafficFlowRecord) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
+    } else if (value is TrackerRuleStatus) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    } else if (value is TrackerAlertRecord) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is MonitoringGapRecord) {
+      buffer.putUint8(139);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -439,6 +666,12 @@ class _PigeonCodec extends StandardMessageCodec {
         return FirewallRuleEntry.decode(readValue(buffer)!);
       case 136:
         return TrafficFlowRecord.decode(readValue(buffer)!);
+      case 137:
+        return TrackerRuleStatus.decode(readValue(buffer)!);
+      case 138:
+        return TrackerAlertRecord.decode(readValue(buffer)!);
+      case 139:
+        return MonitoringGapRecord.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -594,6 +827,138 @@ class FirewallHostApi {
   Future<void> clearFlows() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.zelomuro.FirewallHostApi.clearFlows$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<TrackerRuleStatus> getTrackerStatus() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.getTrackerStatus$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as TrackerRuleStatus;
+  }
+
+  Future<void> setTrackerBlockingEnabled(bool enabled) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.setTrackerBlockingEnabled$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> allowDomain(String domain) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.allowDomain$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[domain],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> removeDomainOverride(String domain) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.removeDomainOverride$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[domain],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<List<TrackerAlertRecord>> getTrackerAlerts(int limit) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.getTrackerAlerts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[limit],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<TrackerAlertRecord>();
+  }
+
+  Future<List<MonitoringGapRecord>> getMonitoringGaps(int limit) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.getMonitoringGaps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[limit],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<MonitoringGapRecord>();
+  }
+
+  Future<void> clearAlerts() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.zelomuro.FirewallHostApi.clearAlerts$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

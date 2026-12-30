@@ -311,5 +311,61 @@
   "dashboardFirewallBodyOn": "Outbound connections are filtered locally using your system DNS. Permitted apps can still send data to their destinations.",
   "privacyBodyNoNetworkM2": "Milestone 2 adds android.permission.INTERNET solely so the local VpnService can forward permitted app traffic via protected sockets to its intended destination. Zelomuro itself makes no independent requests, has no backend, and substitutes no third-party DNS.",
   "privacyBodyInMemoryM2": "Firewall rules, byte counters, optional flow logs (max 500 entries, off by default), app inventory, icon cache, theme, and language live strictly in memory. Android backups and device transfers are disabled.",
-  "settingsPrivacyStatementSubM2": "No backend, no telemetry, local-only VPN forwarding"
+  "settingsPrivacyStatementSubM2": "No backend, no telemetry, local-only VPN forwarding",
+
+  "m3TrackerCardTitle": "Tracker protection (offline list)",
+  "m3TrackerRulesLoaded": "{count} local rules loaded · zero downloads",
+  "@m3TrackerRulesLoaded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "m3TrackerBlockedCount": "{count, plural, =0{0 tracker queries blocked} =1{1 tracker query blocked} other{{count} tracker queries blocked}}",
+  "@m3TrackerBlockedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "m3TrackerToggleLabel": "Block bundled tracker domains",
+  "m3TrackerToggleSub": "Applies to unencrypted DNS queries while the local VPN is active.",
+  "m3AlertsTitle": "Explainable alerts",
+  "m3AlertBlockedExplanation": "A connection matched a bundled tracker list ({rule}). It was blocked. Review the rule or allow this destination.",
+  "@m3AlertBlockedExplanation": {
+    "placeholders": {
+      "rule": {"type": "String"}
+    }
+  },
+  "m3AlertOverriddenNote": "Allowed by your override ({rule}). You can re-block it anytime.",
+  "@m3AlertOverriddenNote": {
+    "placeholders": {
+      "rule": {"type": "String"}
+    }
+  },
+  "m3AlertUncertaintyNote": "A tracker match does not prove spyware or which fields were sent.",
+  "m3AllowDomain": "Allow domain",
+  "m3ReblockDomain": "Re-block",
+  "m3AlertsEmpty": "No tracker alerts in this session yet.",
+  "m3OverridesTitle": "Allowed tracker overrides",
+  "m3OverridesEmpty": "No overridden tracker domains.",
+  "m3RemoveOverride": "Remove",
+
+  "m3TimelineTitle": "Local timeline",
+  "m3TimelineSearchHint": "Search events, apps, or domains",
+  "m3FilterAlerts": "Alerts",
+  "m3PauseHistorySub": "Stops recording new inventory changes while paused (in memory only).",
+  "m3ClearHistory": "Clear in-memory history",
+  "m3ClearHistoryDone": "In-memory history cleared.",
+  "m3HistoryEmpty": "No timeline events recorded yet.",
+  "m3HistoryEmptySub": "Changes between scans, tracker alerts, and VPN gaps appear here. Zelomuro never reconstructs events before monitoring began.",
+  "m3EventInstalled": "App installed",
+  "m3EventUpdated": "App updated",
+  "m3EventRemoved": "App removed",
+  "m3EventPermissionChanged": "Permission changed between scans",
+  "m3GapStopped": "VPN stopped — traffic was unmonitored",
+  "m3GapRevoked": "VPN revoked — traffic was unmonitored",
+  "m3GapOngoing": "Ongoing gap",
+  "m3AppTimelineTitle": "Per-app timeline",
+  "m3AppTimelineEmpty": "No observed changes or alerts for this app in the current session.",
+  "m3PersistentStorageLabel": "Encrypted disk storage",
+  "m3PersistentStorageSub": "Arrives in milestone 4. All milestone 3 data stays in memory only."
 }
