@@ -8,6 +8,7 @@ import java.io.File
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+import online.prinako.zelomuro.BuildConfig
 import online.prinako.zelomuro.R
 import online.prinako.zelomuro.firewall.FirewallController
 
@@ -22,7 +23,11 @@ class StorageHostApiImpl(
     private val vaultDir = File(activity.filesDir, "zelomuro_vault")
     private val keyProvider = AndroidKeystoreKeyProvider(File(vaultDir, "zelomuro_dek.bin"))
     private val vault = EncryptedVault(vaultDir, keyProvider)
-    private val verifier = RuleImportVerifier()
+    private val verifier = RuleImportVerifier(
+        trustedPublicKeySpkiBase64 = BuildConfig.RULE_TRUST_ANCHOR_SPKI.ifBlank {
+            RuleImportVerifier.DEFAULT_TRUSTED_PUBKEY_BASE64
+        },
+    )
 
     private var pendingImportContinuation: Continuation<RuleImportResult>? = null
 

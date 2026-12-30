@@ -201,9 +201,9 @@ class TrackerRuleMatcher(private val maxAlerts: Int = 200) {
 
     companion object {
         private val SCHEMA_REGEX = Regex(""""schemaVersion"\s*:\s*(\d+)""")
-        private val RULES_BLOCK_REGEX = Regex(""""rules"\s*:\s*\[([\s\S]*)]""")
+        private val RULES_BLOCK_REGEX = Regex(""""rules"\s*:\s*\[([\s\S]*)\]""")
         private val RULE_ENTRY_REGEX =
-            Regex("""\{\s*"domain"\s*:\s*"([^"]+)"\s*,\s*"category"\s*:\s*"([^"]+)"\s*}""")
+            Regex("""\{\s*"domain"\s*:\s*"([^"]+)"\s*,\s*"category"\s*:\s*"([^"]+)"\s*\}""")
         private val DOMAIN_REGEX = Regex("""^[a-z0-9-]+(\.[a-z0-9-]+)+$""")
     }
 }

@@ -4,7 +4,7 @@
 
 Zelomuro is an Android-first, local-only privacy application built with Flutter (MVVM + Clean Architecture + Riverpod) and Kotlin native integration via Pigeon.
 
-> **Current status (milestone 4 — local firewall, tracker rules & encrypted vault):** Installed app inventory, permission review, stock-Android local `VpnService` firewall, offline tracker rules with explainable alerts and undo, monitoring gap tracking, searchable unified/per-app timeline, Keystore-wrapped AES-256-GCM encrypted storage, wipe/expiry/limit controls, `FLAG_SECURE` toggle, and offline `SHA256withECDSA` rule import verification are implemented. M5 release hardening (production signing, owner license, release trust-anchor key, independent packet capture) remains open.
+> **Current status (milestone 5 hardening complete):** Installed app inventory, permission review, stock-Android local `VpnService` firewall, offline tracker rules with explainable alerts and undo, monitoring gap tracking, searchable unified/per-app timeline, Keystore-wrapped AES-256-GCM encrypted storage, wipe/expiry/limit controls, `FLAG_SECURE`, offline `SHA256withECDSA` rule import verification, R8 shrinking, `network_security_config.xml`, and reproducible release audit tooling (`tools/verify_release.sh`, `tools/sign_rules.sh`) are complete. See `docs/RELEASE_CHECKLIST.md` for owner sign-off items before public release.
 
 ## Privacy guarantees
 

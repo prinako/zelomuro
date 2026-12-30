@@ -1,0 +1,6 @@
+# Copy to android/key.properties (gitignored) to sign release builds.
+# Never commit real keystores or passwords.
+storeFile=/path/to/zelomuro-release.jks
+storePassword=CHANGE_ME
+keyAlias=zelomuro
+keyPassword=CHANGE_ME

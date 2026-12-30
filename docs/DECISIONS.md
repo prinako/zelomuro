@@ -70,3 +70,7 @@
 
 ## ADR-018: Offline `SHA256withECDSA` (P-256) Rule Import Verification
 - **Decision**: Verify user-selected local rule packs (`ACTION_OPEN_DOCUMENT`, max 512 KB) offline with standard `java.security.Signature` (`SHA256withECDSA` over a canonical sorted payload). Placeholder SPKI public key is used until the owner supplies an offline release signing key (no private key is committed). Any parse or signature failure leaves active rules untouched.
+
+## ADR-019: Release Hardening, R8 Shrinking & Externalized Signing Config
+- **Decision**: Enable R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), `Log.v/d/i` stripping (`proguard-rules.pro`), and `network_security_config.xml` (`cleartextTrafficPermitted="false"`, system CAs only) in release builds. Externalize release signing (`android/key.properties`, fail-fast with `-PzelomuroRequireReleaseSigning=true`) and rule trust anchor (`-PzelomuroRulePubKey` / `android/rule_trust_anchor.properties`), paired with reproducible `tools/verify_release.sh` and offline `tools/sign_rules.sh`.
+- **Consequence**: Secrets and owner-only keys never enter Git; release APKs shrink cleanly while keeping Pigeon DTOs/APIs intact.

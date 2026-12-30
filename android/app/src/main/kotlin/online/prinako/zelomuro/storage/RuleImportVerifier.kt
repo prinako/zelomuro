@@ -107,9 +107,9 @@ class RuleImportVerifier(
         private val LIST_ID_REGEX = Regex(""""listId"\s*:\s*"([^"]+)"""")
         private val UPDATED_DATE_REGEX = Regex(""""updatedDate"\s*:\s*"([^"]+)"""")
         private val SIGNATURE_REGEX = Regex(""""signature"\s*:\s*"([^"]+)"""")
-        private val RULES_BLOCK_REGEX = Regex(""""rules"\s*:\s*\[([\s\S]*)]""")
+        private val RULES_BLOCK_REGEX = Regex(""""rules"\s*:\s*\[([\s\S]*)\]""")
         private val RULE_ENTRY_REGEX =
-            Regex("""\{\s*"domain"\s*:\s*"([^"]+)"\s*,\s*"category"\s*:\s*"([^"]+)"\s*}""")
+            Regex("""\{\s*"domain"\s*:\s*"([^"]+)"\s*,\s*"category"\s*:\s*"([^"]+)"\s*\}""")
 
         fun buildCanonicalPayload(
             listId: String,

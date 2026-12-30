@@ -79,6 +79,12 @@ Still absent:
 - **Zero** new runtime Dart or Gradle dependencies added in M4 (encryption uses built-in `AndroidKeyStore` + `javax.crypto` AES-256-GCM; signature checks use built-in `java.security` `SHA256withECDSA`).
 - Lock-screen privacy enabled via `Notification.VISIBILITY_SECRET`; Recents/screenshot blocking available via `FLAG_SECURE`.
 
+### Milestone 5 check
+- Added `network_security_config.xml` (`cleartextTrafficPermitted="false"`, system CAs only).
+- Enabled R8 minification, resource shrinking, and `android.util.Log.v/d/i` stripping in release builds.
+- Added `tools/verify_release.sh` enforcing the exact 6-entry APK permission allowlist and forbidden-SDK check on every release build.
+- **Zero** new Android manifest permissions and **zero** new runtime dependencies added in M5.
+
 ## Bundled assets & fonts
 
 - `Metrophobic-Regular.ttf` (SIL OFL 1.1)
