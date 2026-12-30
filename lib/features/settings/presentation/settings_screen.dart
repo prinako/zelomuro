@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/settings/app_preferences_view_model.dart';
 import '../../../core/theme/dimens.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/utils/format_bytes.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zelo_card.dart';
 import '../../../core/widgets/zelo_switch_tile.dart';
@@ -12,6 +13,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
 import '../../history/presentation/history_view_model.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
+import '../../storage/domain/entities/vault_models.dart';
+import '../../storage/presentation/storage_view_model.dart';
 import 'about_screen.dart';
 import 'privacy_screen.dart';
 
@@ -30,7 +33,37 @@ class SettingsScreen extends ConsumerWidget {
     final fwAsync = ref.watch(firewallViewModelProvider);
     final fwVm = ref.read(firewallViewModelProvider.notifier);
     final fwState = fwAsync.asData?.value ?? const FirewallViewState();
+    final storageAsync = ref.watch(storageViewModelProvider);
+    final storageVm = ref.read(storageViewModelProvider.notifier);
+    final storageState = storageAsync.asData?.value ?? const StorageViewState();
     final overrides = fwState.trackerStatus.allowedDomainOverrides;
+
+    final (
+      String healthLabel,
+      StatusPillTone healthTone,
+      IconData healthIcon,
+    ) = switch (storageState.status.health) {
+      StorageVaultHealth.ok => (
+        l10n.m4VaultHealthOk,
+        StatusPillTone.protected,
+        Icons.verified_outlined,
+      ),
+      StorageVaultHealth.corrupted => (
+        l10n.m4VaultHealthCorrupted,
+        StatusPillTone.danger,
+        Icons.error_outline,
+      ),
+      StorageVaultHealth.keyError => (
+        l10n.m4VaultHealthKeyError,
+        StatusPillTone.danger,
+        Icons.key_off_outlined,
+      ),
+      StorageVaultHealth.ioError => (
+        l10n.m4VaultHealthIoError,
+        StatusPillTone.warning,
+        Icons.warning_amber_outlined,
+      ),
+    };
 
     return Scaffold(
       appBar: ZeloTopBar(title: l10n.settingsTitle),
@@ -89,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: ZelomuroSpacing.md),
                 Text(
-                  l10n.settingsInMemoryNote,
+                  l10n.m4EncryptedPersistenceNote,
                   style: textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -101,15 +134,13 @@ class SettingsScreen extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.settingsHistorySection,
-                  style: textTheme.titleMedium,
-                ),
+                child: Text(l10n.m4VaultTitle, style: textTheme.titleMedium),
               ),
               const SizedBox(width: ZelomuroSpacing.sm),
               StatusPill(
-                label: l10n.unavailableTag,
-                icon: Icons.memory_outlined,
+                label: healthLabel,
+                icon: healthIcon,
+                tone: healthTone,
                 compact: true,
               ),
             ],
@@ -118,16 +149,133 @@ class SettingsScreen extends ConsumerWidget {
           ZeloCard(
             padding: EdgeInsets.zero,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                ListTile(
+                  leading: const Icon(Icons.enhanced_encryption_outlined),
+                  title: Text(l10n.m4VaultTitle),
+                  subtitle: Text(
+                    l10n.m4VaultActiveSub(
+                      formatByteCount(storageState.status.storageBytes),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.all(ZelomuroSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.m4ExpiryLabel, style: textTheme.labelLarge),
+                      const SizedBox(height: ZelomuroSpacing.sm),
+                      Wrap(
+                        spacing: ZelomuroSpacing.sm,
+                        runSpacing: ZelomuroSpacing.sm,
+                        children: [
+                          for (final opt in [
+                            (24, l10n.m4Expiry24h),
+                            (168, l10n.m4Expiry7d),
+                            (720, l10n.m4Expiry30d),
+                          ])
+                            ChoiceChip(
+                              label: Text(opt.$2),
+                              selected:
+                                  storageState.prefs.expiryHours == opt.$1,
+                              onSelected: (_) =>
+                                  storageVm.setExpiryHours(opt.$1),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: ZelomuroSpacing.md),
+                      Text(l10n.m4LimitLabel, style: textTheme.labelLarge),
+                      const SizedBox(height: ZelomuroSpacing.sm),
+                      Wrap(
+                        spacing: ZelomuroSpacing.sm,
+                        runSpacing: ZelomuroSpacing.sm,
+                        children: [
+                          for (final limit in [100, 500, 1000])
+                            ChoiceChip(
+                              label: Text(l10n.m4LimitEntries(limit)),
+                              selected:
+                                  storageState.prefs.maxHistoryEntries == limit,
+                              onSelected: (_) =>
+                                  storageVm.setMaxHistoryEntries(limit),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                ZeloSwitchTile(
+                  key: const Key('settings_secure_screen_toggle'),
+                  title: l10n.m4SecureScreenTitle,
+                  subtitle: l10n.m4SecureScreenSub,
+                  value: storageState.prefs.secureScreenEnabled,
+                  onChanged: storageVm.setSecureScreenEnabled,
+                ),
+                const Divider(),
                 ZeloSwitchTile(
                   key: const Key('settings_tracker_toggle'),
                   title: l10n.m3TrackerToggleLabel,
-                  subtitle: l10n.m3TrackerRulesLoaded(
-                    fwState.trackerStatus.bundledRuleCount,
-                  ),
+                  subtitle:
+                      '${l10n.m4RuleListActive(storageState.status.activeRuleListId)} · ${l10n.m3TrackerRulesLoaded(fwState.trackerStatus.bundledRuleCount)}',
                   value: fwState.trackerStatus.trackerBlockingEnabled,
                   onChanged: fwVm.setTrackerBlockingEnabled,
                 ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_import_rules_tile'),
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(l10n.m4ImportRules),
+                  subtitle: Text(l10n.m4ImportRulesSub),
+                  onTap: () async {
+                    final outcome = await storageVm.importSignedRuleFile();
+                    await fwVm.refreshTelemetry();
+                    if (!context.mounted) {
+                      return;
+                    }
+                    final msg = switch (outcome.status) {
+                      StorageRuleImportStatus.imported => l10n.m4ImportSuccess(
+                        outcome.ruleCount,
+                        outcome.listId ?? '',
+                      ),
+                      StorageRuleImportStatus.cancelled =>
+                        l10n.m4ImportCancelled,
+                      StorageRuleImportStatus.invalidFormat =>
+                        l10n.m4ImportInvalidFormat,
+                      StorageRuleImportStatus.invalidSignature =>
+                        l10n.m4ImportInvalidSignature,
+                      StorageRuleImportStatus.fileTooLarge =>
+                        l10n.m4ImportTooLarge,
+                      StorageRuleImportStatus.readError =>
+                        l10n.m4ImportReadError,
+                    };
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(msg)));
+                  },
+                ),
+                if (storageState.status.usingImportedRules) ...[
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.restore_outlined),
+                    title: Text(l10n.m4ResetRules),
+                    onTap: () async {
+                      final outcome = await storageVm.resetToBundledRules();
+                      await fwVm.refreshTelemetry();
+                      if (!context.mounted) {
+                        return;
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            l10n.m4ResetRulesDone(outcome.ruleCount),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
                 const Divider(),
                 ZeloSwitchTile(
                   key: const Key('settings_pause_history_toggle'),
@@ -138,27 +286,53 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: Text(l10n.m3ClearHistory),
-                  subtitle: Text(l10n.m3PersistentStorageSub),
+                  key: const Key('settings_wipe_all_tile'),
+                  leading: Icon(
+                    Icons.delete_forever_outlined,
+                    color: scheme.error,
+                  ),
+                  title: Text(
+                    l10n.m4WipeAllTitle,
+                    style: TextStyle(color: scheme.error),
+                  ),
+                  subtitle: Text(l10n.m4WipeAllSub),
                   onTap: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        icon: Icon(
+                          Icons.delete_forever_outlined,
+                          color: scheme.error,
+                        ),
+                        title: Text(l10n.m4WipeConfirmTitle),
+                        content: Text(l10n.m4WipeConfirmBody),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            child: Text(l10n.actionCancel),
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            child: Text(l10n.m4WipeConfirmAction),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed != true) {
+                      return;
+                    }
+                    await storageVm.wipeAllData();
                     histVm.clearHistory();
                     await fwVm.clearAlerts();
                     await fwVm.clearFlows();
                     if (!context.mounted) {
                       return;
                     }
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.m3ClearHistoryDone)),
-                    );
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l10n.m4WipeDone)));
                   },
-                ),
-                const Divider(),
-                ListTile(
-                  enabled: false,
-                  leading: const Icon(Icons.lock_outline),
-                  title: Text(l10n.m3PersistentStorageLabel),
-                  subtitle: Text(l10n.m3PersistentStorageSub),
                 ),
               ],
             ),

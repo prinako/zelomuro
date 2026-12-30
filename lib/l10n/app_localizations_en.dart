@@ -942,4 +942,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get m3PersistentStorageSub =>
       'Arrives in milestone 4. All milestone 3 data stays in memory only.';
+
+  @override
+  String get m4VaultTitle => 'Encrypted storage & rules';
+
+  @override
+  String m4VaultActiveSub(String size) {
+    return 'AES-256-GCM encrypted with Android Keystore key · $size';
+  }
+
+  @override
+  String get m4VaultHealthOk => 'Vault healthy';
+
+  @override
+  String get m4VaultHealthCorrupted => 'Vault corrupted';
+
+  @override
+  String get m4VaultHealthKeyError => 'Keystore error';
+
+  @override
+  String get m4VaultHealthIoError => 'Storage I/O error';
+
+  @override
+  String get m4ExpiryLabel => 'Automatic expiry';
+
+  @override
+  String get m4Expiry24h => '24 hours';
+
+  @override
+  String get m4Expiry7d => '7 days';
+
+  @override
+  String get m4Expiry30d => '30 days';
+
+  @override
+  String get m4LimitLabel => 'History entry limit';
+
+  @override
+  String m4LimitEntries(int count) {
+    return '$count entries';
+  }
+
+  @override
+  String get m4SecureScreenTitle => 'Hide in Recents & block screenshots';
+
+  @override
+  String get m4SecureScreenSub =>
+      'Applies Android FLAG_SECURE to protect sensitive app lists and logs.';
+
+  @override
+  String m4RuleListActive(String listId) {
+    return 'Active rule list: $listId';
+  }
+
+  @override
+  String get m4ImportRules => 'Import signed rules (offline)';
+
+  @override
+  String get m4ImportRulesSub =>
+      'Validates ECDSA P-256 signature and schema locally; keeps previous rules on failure.';
+
+  @override
+  String get m4ResetRules => 'Reset to bundled rules';
+
+  @override
+  String m4ImportSuccess(int count, String listId) {
+    return 'Imported $count signed rules ($listId).';
+  }
+
+  @override
+  String get m4ImportCancelled => 'Rule import cancelled.';
+
+  @override
+  String get m4ImportInvalidFormat =>
+      'Invalid rule file format. Previous rules were preserved.';
+
+  @override
+  String get m4ImportInvalidSignature =>
+      'Signature verification failed. Previous rules were preserved.';
+
+  @override
+  String get m4ImportTooLarge =>
+      'Rule file exceeds 512 KB limit. Previous rules were preserved.';
+
+  @override
+  String get m4ImportReadError =>
+      'Could not read the selected file. Previous rules were preserved.';
+
+  @override
+  String m4ResetRulesDone(int count) {
+    return 'Restored bundled tracker rules ($count).';
+  }
+
+  @override
+  String get m4WipeAllTitle => 'Delete all stored data';
+
+  @override
+  String get m4WipeAllSub =>
+      'Securely deletes encrypted preferences, history, custom rules, and Keystore key.';
+
+  @override
+  String get m4WipeConfirmTitle => 'Delete all local data?';
+
+  @override
+  String get m4WipeConfirmBody =>
+      'This securely overwrites and removes Zelomuro\'s encrypted vault files, clears in-memory alerts and logs, and deletes the Android Keystore key. This cannot be undone.';
+
+  @override
+  String get m4WipeConfirmAction => 'Delete everything';
+
+  @override
+  String get m4WipeDone => 'All local encrypted data deleted.';
+
+  @override
+  String get m4EncryptedPersistenceNote =>
+      'Encrypted on-device storage is active. Backups and device transfers remain disabled.';
+
+  @override
+  String get privacyBodyInMemoryM4 =>
+      'Preferences, firewall settings, and optional history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. Backups, device transfers, and lock-screen previews are disabled.';
 }

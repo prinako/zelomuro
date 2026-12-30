@@ -10,9 +10,11 @@ import 'package:zelomuro/features/firewall/data/pigeon/firewall_api.g.dart';
 import 'package:zelomuro/features/firewall/presentation/firewall_screen.dart';
 import 'package:zelomuro/features/firewall/presentation/firewall_view_model.dart';
 import 'package:zelomuro/features/settings/presentation/settings_screen.dart';
+import 'package:zelomuro/features/storage/presentation/storage_view_model.dart';
 
 import 'helpers/fake_firewall_data_source.dart';
 import 'helpers/fake_inventory_data_source.dart';
+import 'helpers/fake_storage_data_source.dart';
 
 Widget _buildTestApp({
   ThemeMode themeMode = ThemeMode.dark,
@@ -20,13 +22,16 @@ Widget _buildTestApp({
   bool showOnboarding = false,
   FakeInventoryDataSource? inventoryDataSource,
   FakeFirewallDataSource? firewallDataSource,
+  FakeStorageDataSource? storageDataSource,
 }) {
   final fakeInv = inventoryDataSource ?? FakeInventoryDataSource();
   final fakeFw = firewallDataSource ?? FakeFirewallDataSource();
+  final fakeSt = storageDataSource ?? FakeStorageDataSource();
   return ProviderScope(
     overrides: [
       inventoryDataSourceProvider.overrideWithValue(fakeInv),
       firewallDataSourceProvider.overrideWithValue(fakeFw),
+      storageDataSourceProvider.overrideWithValue(fakeSt),
       appPreferencesProvider.overrideWith(
         () => _FixedPrefsViewModel(
           AppPreferences(themeMode: themeMode, locale: locale),
@@ -216,6 +221,47 @@ void main() {
     await tester.tap(allowBtn);
     await tester.pumpAndSettle();
     expect(find.text('Re-block'), findsOneWidget);
+  });
+
+  testWidgets('Settings wipe all data requires confirmation and wipes vault', (
+    tester,
+  ) async {
+    final st = FakeStorageDataSource();
+    await tester.pumpWidget(_buildTestApp(storageDataSource: st));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    final wipeTile = find.byKey(const Key('settings_wipe_all_tile'));
+    await tester.scrollUntilVisible(
+      wipeTile,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.drag(
+      find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      const Offset(0, -160),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(wipeTile);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete all local data?'), findsOneWidget);
+
+    await tester.tap(find.text('Delete everything'));
+    await tester.pumpAndSettle();
+    expect(st.wipeCalls, 1);
   });
 
   for (final locale in [const Locale('en'), const Locale('pt', 'BR')]) {

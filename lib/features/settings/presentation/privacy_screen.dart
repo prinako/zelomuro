@@ -13,7 +13,7 @@ class PrivacyScreen extends StatelessWidget {
     final items = [
       (Icons.cloud_off_outlined, l10n.privacyBodyNoCloud),
       (Icons.vpn_lock_outlined, l10n.privacyBodyNoNetworkM2),
-      (Icons.memory_outlined, l10n.privacyBodyInMemoryM2),
+      (Icons.enhanced_encryption_outlined, l10n.privacyBodyInMemoryM4),
       (Icons.visibility_off_outlined, l10n.privacyBodyLimits),
     ];
 

@@ -60,6 +60,16 @@ This threat model covers Zelomuro `0.1.0+1` through **Milestone 2**: the local-o
 | False Historical Claims | R | App fabricates events prior to installation or during stopped VPN intervals | `InventoryDiffEngine` emits zero events on first scan; `MonitoringGapTracker` explicitly logs `vpn_stopped` / `vpn_revoked` gaps; permission diffs are labeled *inferred*. | Low. |
 | Alarmist Spyware Claims | R | User interprets a single tracker match as proof of spyware | Every alert states *"A tracker match does not prove spyware or which fields were sent"* and provides an immediate undo button. | Low. |
 
+## M4 Encrypted Vault & Signed Rule Import Threats
+
+| Threat | Category | Scenario | Mitigation in M4 | Residual Risk |
+| :--- | :--- | :--- | :--- | :--- |
+| Plaintext Data at Rest | I | Local preferences, rules, or history read off disk or via backups | AES-256-GCM authenticated encryption with random 256-bit DEK wrapped by `AndroidKeyStore` KEK; `allowBackup="false"` and extraction exclusions remain active. | Rooted-device runtime memory inspection remains out of scope. |
+| Ciphertext Tampering / Corruption | T/D | Modified or truncated `.enc` file causes crash or silent data corruption | GCM tag verification (`AEADBadTagException`) and filename AAD binding; corrupted files return `null` and report `VaultHealth.CORRUPTED` safely. | Low. |
+| Malicious / Corrupted Rule Import | T/D | User selects a tampered, malformed, or huge rule file | `ACTION_OPEN_DOCUMENT` picker (no broad storage permission), 512 KB cap, strict schema validation, and offline `SHA256withECDSA` P-256 verification before swapping; previous rules preserved on any error. | Production trust-anchor public key must replace the placeholder SPKI key before publishing external rule packs. |
+| Lock-Screen / Recents Exposure | I | Sensitive app list or VPN status leaks on lock screen or Recents thumbnail | `Notification.VISIBILITY_SECRET` on VPN notification; user-toggleable `FLAG_SECURE` in Settings. | Off by default for `FLAG_SECURE` so screenshots work unless user enables it. |
+| Incomplete Deletion | I | Deleted data lingers after wipe | `wipeAll()` zero-overwrites and deletes all vault files, clears in-memory alerts/logs, and deletes the Keystore alias. | Flash wear-leveling limits zero-overwrite guarantees, mitigated by deleting the DEK/KEK (crypto-erasure). |
+
 ## Residual Risks & Honest Limits
 
 - **No active network protection**: M1 cannot block or inspect traffic.

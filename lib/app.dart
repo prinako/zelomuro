@@ -5,6 +5,7 @@ import 'core/settings/app_preferences_view_model.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/shell/presentation/home_shell.dart';
+import 'features/storage/presentation/storage_view_model.dart';
 import 'l10n/app_localizations.dart';
 
 class ZelomuroApp extends ConsumerStatefulWidget {
@@ -18,10 +19,27 @@ class ZelomuroApp extends ConsumerStatefulWidget {
 
 class _ZelomuroAppState extends ConsumerState<ZelomuroApp> {
   late bool _showOnboarding = widget.showOnboardingOnStart;
+  bool _syncedVaultOnboarding = false;
 
   @override
   Widget build(BuildContext context) {
     final prefs = ref.watch(appPreferencesProvider);
+
+    ref.listen<AsyncValue<StorageViewState>>(storageViewModelProvider, (
+      prev,
+      next,
+    ) {
+      if (_syncedVaultOnboarding) {
+        return;
+      }
+      final loaded = next.asData?.value;
+      if (loaded != null) {
+        _syncedVaultOnboarding = true;
+        if (loaded.prefs.onboardingSeen && _showOnboarding) {
+          setState(() => _showOnboarding = false);
+        }
+      }
+    });
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -34,7 +52,12 @@ class _ZelomuroAppState extends ConsumerState<ZelomuroApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: _showOnboarding
           ? OnboardingScreen(
-              onFinished: () => setState(() => _showOnboarding = false),
+              onFinished: () {
+                setState(() => _showOnboarding = false);
+                ref
+                    .read(storageViewModelProvider.notifier)
+                    .markOnboardingSeen();
+              },
             )
           : const HomeShell(),
     );

@@ -74,6 +74,11 @@ Still absent:
 - **Zero** new Android manifest permissions added in M3.
 - **Zero** new runtime Dart or Gradle dependencies added in M3 (bundled rules ship offline in `android/app/src/main/res/raw/bundled_tracker_rules.json`).
 
+### Milestone 4 check
+- **Zero** new Android manifest permissions added in M4 (rule picker uses system `ACTION_OPEN_DOCUMENT`, no storage permission).
+- **Zero** new runtime Dart or Gradle dependencies added in M4 (encryption uses built-in `AndroidKeyStore` + `javax.crypto` AES-256-GCM; signature checks use built-in `java.security` `SHA256withECDSA`).
+- Lock-screen privacy enabled via `Notification.VISIBILITY_SECRET`; Recents/screenshot blocking available via `FLAG_SECURE`.
+
 ## Bundled assets & fonts
 
 - `Metrophobic-Regular.ttf` (SIL OFL 1.1)

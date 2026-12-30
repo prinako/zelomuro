@@ -1743,6 +1743,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrives in milestone 4. All milestone 3 data stays in memory only.'**
   String get m3PersistentStorageSub;
+
+  /// No description provided for @m4VaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted storage & rules'**
+  String get m4VaultTitle;
+
+  /// No description provided for @m4VaultActiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'AES-256-GCM encrypted with Android Keystore key · {size}'**
+  String m4VaultActiveSub(String size);
+
+  /// No description provided for @m4VaultHealthOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault healthy'**
+  String get m4VaultHealthOk;
+
+  /// No description provided for @m4VaultHealthCorrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault corrupted'**
+  String get m4VaultHealthCorrupted;
+
+  /// No description provided for @m4VaultHealthKeyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keystore error'**
+  String get m4VaultHealthKeyError;
+
+  /// No description provided for @m4VaultHealthIoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage I/O error'**
+  String get m4VaultHealthIoError;
+
+  /// No description provided for @m4ExpiryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic expiry'**
+  String get m4ExpiryLabel;
+
+  /// No description provided for @m4Expiry24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get m4Expiry24h;
+
+  /// No description provided for @m4Expiry7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get m4Expiry7d;
+
+  /// No description provided for @m4Expiry30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get m4Expiry30d;
+
+  /// No description provided for @m4LimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'History entry limit'**
+  String get m4LimitLabel;
+
+  /// No description provided for @m4LimitEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries'**
+  String m4LimitEntries(int count);
+
+  /// No description provided for @m4SecureScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide in Recents & block screenshots'**
+  String get m4SecureScreenTitle;
+
+  /// No description provided for @m4SecureScreenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies Android FLAG_SECURE to protect sensitive app lists and logs.'**
+  String get m4SecureScreenSub;
+
+  /// No description provided for @m4RuleListActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rule list: {listId}'**
+  String m4RuleListActive(String listId);
+
+  /// No description provided for @m4ImportRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Import signed rules (offline)'**
+  String get m4ImportRules;
+
+  /// No description provided for @m4ImportRulesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Validates ECDSA P-256 signature and schema locally; keeps previous rules on failure.'**
+  String get m4ImportRulesSub;
+
+  /// No description provided for @m4ResetRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to bundled rules'**
+  String get m4ResetRules;
+
+  /// No description provided for @m4ImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} signed rules ({listId}).'**
+  String m4ImportSuccess(int count, String listId);
+
+  /// No description provided for @m4ImportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule import cancelled.'**
+  String get m4ImportCancelled;
+
+  /// No description provided for @m4ImportInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid rule file format. Previous rules were preserved.'**
+  String get m4ImportInvalidFormat;
+
+  /// No description provided for @m4ImportInvalidSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature verification failed. Previous rules were preserved.'**
+  String get m4ImportInvalidSignature;
+
+  /// No description provided for @m4ImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule file exceeds 512 KB limit. Previous rules were preserved.'**
+  String get m4ImportTooLarge;
+
+  /// No description provided for @m4ImportReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file. Previous rules were preserved.'**
+  String get m4ImportReadError;
+
+  /// No description provided for @m4ResetRulesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored bundled tracker rules ({count}).'**
+  String m4ResetRulesDone(int count);
+
+  /// No description provided for @m4WipeAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all stored data'**
+  String get m4WipeAllTitle;
+
+  /// No description provided for @m4WipeAllSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Securely deletes encrypted preferences, history, custom rules, and Keystore key.'**
+  String get m4WipeAllSub;
+
+  /// No description provided for @m4WipeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all local data?'**
+  String get m4WipeConfirmTitle;
+
+  /// No description provided for @m4WipeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This securely overwrites and removes Zelomuro\'s encrypted vault files, clears in-memory alerts and logs, and deletes the Android Keystore key. This cannot be undone.'**
+  String get m4WipeConfirmBody;
+
+  /// No description provided for @m4WipeConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get m4WipeConfirmAction;
+
+  /// No description provided for @m4WipeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All local encrypted data deleted.'**
+  String get m4WipeDone;
+
+  /// No description provided for @m4EncryptedPersistenceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted on-device storage is active. Backups and device transfers remain disabled.'**
+  String get m4EncryptedPersistenceNote;
+
+  /// No description provided for @privacyBodyInMemoryM4.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences, firewall settings, and optional history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. Backups, device transfers, and lock-screen previews are disabled.'**
+  String get privacyBodyInMemoryM4;
 }
 
 class _AppLocalizationsDelegate

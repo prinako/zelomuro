@@ -9,10 +9,13 @@ import online.prinako.zelomuro.firewall.FirewallHostApi
 import online.prinako.zelomuro.firewall.FirewallHostApiImpl
 import online.prinako.zelomuro.inventory.InventoryHostApi
 import online.prinako.zelomuro.inventory.InventoryHostApiImpl
+import online.prinako.zelomuro.storage.StorageHostApi
+import online.prinako.zelomuro.storage.StorageHostApiImpl
 
 class MainActivity : FlutterActivity() {
     private var inventoryApi: InventoryHostApiImpl? = null
     private var firewallApi: FirewallHostApiImpl? = null
+    private var storageApi: StorageHostApiImpl? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,10 +29,18 @@ class MainActivity : FlutterActivity() {
         firewallApi = fwImpl
         FirewallHostApi.setUp(messenger, fwImpl)
         FirewallController.attachFlutterApi(FirewallFlutterApi(messenger))
+
+        val stImpl = StorageHostApiImpl(this)
+        storageApi = stImpl
+        StorageHostApi.setUp(messenger, stImpl)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        StorageHostApi.setUp(messenger, null)
+        storageApi?.dispose()
+        storageApi = null
+
         FirewallController.attachFlutterApi(null)
         FirewallHostApi.setUp(messenger, null)
         firewallApi?.dispose()
@@ -44,6 +55,9 @@ class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (firewallApi?.onActivityResult(requestCode, resultCode) == true) {
+            return
+        }
+        if (storageApi?.onActivityResult(requestCode, resultCode, data) == true) {
             return
         }
         super.onActivityResult(requestCode, resultCode, data)

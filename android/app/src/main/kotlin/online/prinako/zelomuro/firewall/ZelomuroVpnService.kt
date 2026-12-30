@@ -503,6 +503,7 @@ class ZelomuroVpnService : VpnService() {
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentTitle("Zelomuro local firewall")
             .setContentText("Filtering traffic on this device")
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .setOngoing(true)
             .setContentIntent(openPending)
             .addAction(

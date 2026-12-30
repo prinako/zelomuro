@@ -63,3 +63,10 @@
 ## ADR-016: Bundled Offline Tracker Rules, DNS REFUSED & Inferred Diff Labels
 - **Decision**: Ship a curated offline JSON rule list (`res/raw/bundled_tracker_rules.json`) parsed by pure Kotlin with preserve-previous-rules error handling, label-boundary subdomain matching, and reversible user allow-domain overrides. Reply with DNS `REFUSED` (`RCODE=5`) for blocked tracker lookups. Track monitoring gaps explicitly and label permission diffs between scans as *inferred*.
 - **Consequence**: Zero new Android permissions and zero new runtime dependencies in M3; encrypted disk persistence remains deferred to M4.
+
+## ADR-017: Keystore-Wrapped AES-256-GCM Vault Instead of SQLCipher
+- **Decision**: Implement Milestone 4 encrypted storage using Android's built-in `AndroidKeyStore` (AES-256-GCM KEK wrapping a random 256-bit DEK) and `javax.crypto` (`AES/GCM/NoPadding`) with atomic file writes and zero-overwrite deletion, rather than bundling native SQLCipher binaries.
+- **Context**: Delivers strong authenticated encryption at rest with zero new runtime dependencies, zero APK native-library bloat, full JVM testability, and explicit `AEADBadTagException` corruption detection. Re-evaluate SQLCipher only if complex indexed SQL queries become necessary.
+
+## ADR-018: Offline `SHA256withECDSA` (P-256) Rule Import Verification
+- **Decision**: Verify user-selected local rule packs (`ACTION_OPEN_DOCUMENT`, max 512 KB) offline with standard `java.security.Signature` (`SHA256withECDSA` over a canonical sorted payload). Placeholder SPKI public key is used until the owner supplies an offline release signing key (no private key is committed). Any parse or signature failure leaves active rules untouched.

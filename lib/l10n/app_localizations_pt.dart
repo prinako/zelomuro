@@ -949,4 +949,124 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get m3PersistentStorageSub =>
       'Chega no marco 4. Todos os dados do marco 3 ficam apenas na memória.';
+
+  @override
+  String get m4VaultTitle => 'Armazenamento criptografado e regras';
+
+  @override
+  String m4VaultActiveSub(String size) {
+    return 'AES-256-GCM com chave no Android Keystore · $size';
+  }
+
+  @override
+  String get m4VaultHealthOk => 'Cofre íntegro';
+
+  @override
+  String get m4VaultHealthCorrupted => 'Cofre corrompido';
+
+  @override
+  String get m4VaultHealthKeyError => 'Erro no Keystore';
+
+  @override
+  String get m4VaultHealthIoError => 'Erro de leitura/escrita';
+
+  @override
+  String get m4ExpiryLabel => 'Expiração automática';
+
+  @override
+  String get m4Expiry24h => '24 horas';
+
+  @override
+  String get m4Expiry7d => '7 dias';
+
+  @override
+  String get m4Expiry30d => '30 dias';
+
+  @override
+  String get m4LimitLabel => 'Limite de entradas';
+
+  @override
+  String m4LimitEntries(int count) {
+    return '$count entradas';
+  }
+
+  @override
+  String get m4SecureScreenTitle => 'Ocultar nos Recentes e bloquear capturas';
+
+  @override
+  String get m4SecureScreenSub =>
+      'Aplica FLAG_SECURE do Android para proteger listas e registros.';
+
+  @override
+  String m4RuleListActive(String listId) {
+    return 'Lista ativa: $listId';
+  }
+
+  @override
+  String get m4ImportRules => 'Importar regras assinadas (offline)';
+
+  @override
+  String get m4ImportRulesSub =>
+      'Valida assinatura ECDSA P-256 e formato localmente; mantém as regras anteriores em caso de falha.';
+
+  @override
+  String get m4ResetRules => 'Restaurar regras empacotadas';
+
+  @override
+  String m4ImportSuccess(int count, String listId) {
+    return '$count regras assinadas importadas ($listId).';
+  }
+
+  @override
+  String get m4ImportCancelled => 'Importação cancelada.';
+
+  @override
+  String get m4ImportInvalidFormat =>
+      'Formato inválido. As regras anteriores foram mantidas.';
+
+  @override
+  String get m4ImportInvalidSignature =>
+      'Falha na assinatura digital. As regras anteriores foram mantidas.';
+
+  @override
+  String get m4ImportTooLarge =>
+      'Arquivo excede o limite de 512 KB. As regras anteriores foram mantidas.';
+
+  @override
+  String get m4ImportReadError =>
+      'Não foi possível ler o arquivo selecionado. As regras anteriores foram mantidas.';
+
+  @override
+  String m4ResetRulesDone(int count) {
+    return 'Regras empacotadas restauradas ($count).';
+  }
+
+  @override
+  String get m4WipeAllTitle => 'Apagar todos os dados salvos';
+
+  @override
+  String get m4WipeAllSub =>
+      'Remove com segurança preferências, histórico, regras importadas e a chave do Keystore.';
+
+  @override
+  String get m4WipeConfirmTitle => 'Apagar todos os dados locais?';
+
+  @override
+  String get m4WipeConfirmBody =>
+      'Isso sobrescreve e remove os arquivos criptografados do Zelomuro, limpa alertas e registros da memória e apaga a chave do Android Keystore. Não pode ser desfeito.';
+
+  @override
+  String get m4WipeConfirmAction => 'Apagar tudo';
+
+  @override
+  String get m4WipeDone =>
+      'Todos os dados locais criptografados foram apagados.';
+
+  @override
+  String get m4EncryptedPersistenceNote =>
+      'O armazenamento criptografado local está ativo. Backups e transferências continuam desativados.';
+
+  @override
+  String get privacyBodyInMemoryM4 =>
+      'Preferências, ajustes do firewall e histórico opcional ficam em um cofre AES-256-GCM cuja chave aleatória é protegida pelo Android Keystore. Backups, transferências e prévias na tela de bloqueio estão desativados.';
 }

@@ -122,8 +122,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           const SizedBox(height: ZelomuroSpacing.md),
           CoverageNotice(
-            icon: Icons.memory_outlined,
-            text: l10n.m3PersistentStorageSub,
+            icon: Icons.enhanced_encryption_outlined,
+            text: l10n.m4EncryptedPersistenceNote,
           ),
           const SizedBox(height: ZelomuroSpacing.lg),
           TextField(

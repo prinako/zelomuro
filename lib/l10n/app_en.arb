@@ -367,5 +367,65 @@
   "m3AppTimelineTitle": "Per-app timeline",
   "m3AppTimelineEmpty": "No observed changes or alerts for this app in the current session.",
   "m3PersistentStorageLabel": "Encrypted disk storage",
-  "m3PersistentStorageSub": "Arrives in milestone 4. All milestone 3 data stays in memory only."
+  "m3PersistentStorageSub": "Arrives in milestone 4. All milestone 3 data stays in memory only.",
+
+  "m4VaultTitle": "Encrypted storage & rules",
+  "m4VaultActiveSub": "AES-256-GCM encrypted with Android Keystore key · {size}",
+  "@m4VaultActiveSub": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "m4VaultHealthOk": "Vault healthy",
+  "m4VaultHealthCorrupted": "Vault corrupted",
+  "m4VaultHealthKeyError": "Keystore error",
+  "m4VaultHealthIoError": "Storage I/O error",
+  "m4ExpiryLabel": "Automatic expiry",
+  "m4Expiry24h": "24 hours",
+  "m4Expiry7d": "7 days",
+  "m4Expiry30d": "30 days",
+  "m4LimitLabel": "History entry limit",
+  "m4LimitEntries": "{count} entries",
+  "@m4LimitEntries": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "m4SecureScreenTitle": "Hide in Recents & block screenshots",
+  "m4SecureScreenSub": "Applies Android FLAG_SECURE to protect sensitive app lists and logs.",
+  "m4RuleListActive": "Active rule list: {listId}",
+  "@m4RuleListActive": {
+    "placeholders": {
+      "listId": {"type": "String"}
+    }
+  },
+  "m4ImportRules": "Import signed rules (offline)",
+  "m4ImportRulesSub": "Validates ECDSA P-256 signature and schema locally; keeps previous rules on failure.",
+  "m4ResetRules": "Reset to bundled rules",
+  "m4ImportSuccess": "Imported {count} signed rules ({listId}).",
+  "@m4ImportSuccess": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "listId": {"type": "String"}
+    }
+  },
+  "m4ImportCancelled": "Rule import cancelled.",
+  "m4ImportInvalidFormat": "Invalid rule file format. Previous rules were preserved.",
+  "m4ImportInvalidSignature": "Signature verification failed. Previous rules were preserved.",
+  "m4ImportTooLarge": "Rule file exceeds 512 KB limit. Previous rules were preserved.",
+  "m4ImportReadError": "Could not read the selected file. Previous rules were preserved.",
+  "m4ResetRulesDone": "Restored bundled tracker rules ({count}).",
+  "@m4ResetRulesDone": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "m4WipeAllTitle": "Delete all stored data",
+  "m4WipeAllSub": "Securely deletes encrypted preferences, history, custom rules, and Keystore key.",
+  "m4WipeConfirmTitle": "Delete all local data?",
+  "m4WipeConfirmBody": "This securely overwrites and removes Zelomuro's encrypted vault files, clears in-memory alerts and logs, and deletes the Android Keystore key. This cannot be undone.",
+  "m4WipeConfirmAction": "Delete everything",
+  "m4WipeDone": "All local encrypted data deleted.",
+  "m4EncryptedPersistenceNote": "Encrypted on-device storage is active. Backups and device transfers remain disabled.",
+  "privacyBodyInMemoryM4": "Preferences, firewall settings, and optional history live inside an AES-256-GCM vault whose random key is wrapped by Android Keystore. Backups, device transfers, and lock-screen previews are disabled."
 }
