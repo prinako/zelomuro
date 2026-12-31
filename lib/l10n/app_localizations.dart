@@ -2001,6 +2001,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{bytes} forwarded'**
   String trafficFlowForwardedBytes(String bytes);
+
+  /// No description provided for @privacyPolicyLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online privacy policy'**
+  String get privacyPolicyLinkTitle;
+
+  /// No description provided for @privacyPolicyLinkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens https://prinako.github.io/zelomuro/privacy.html in your browser only when tapped.'**
+  String get privacyPolicyLinkSub;
+
+  /// No description provided for @privacyPolicyOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a web browser on this device.'**
+  String get privacyPolicyOpenFailed;
 }
 
 class _AppLocalizationsDelegate

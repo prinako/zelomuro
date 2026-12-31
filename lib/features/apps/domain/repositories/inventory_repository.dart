@@ -11,4 +11,6 @@ abstract interface class InventoryRepository {
   Future<SettingsLaunchResult> openAppSettings(String packageName);
 
   Future<SettingsLaunchResult> openPrivacySettings();
+
+  Future<SettingsLaunchResult> openPrivacyPolicy();
 }

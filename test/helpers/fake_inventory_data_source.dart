@@ -10,6 +10,7 @@ class FakeInventoryDataSource implements InventoryPlatformDataSource {
     this.shouldThrow = false,
     this.openAppSettingsResult = LaunchResult.opened,
     this.openPrivacySettingsResult = LaunchResult.opened,
+    this.openPrivacyPolicyResult = LaunchResult.opened,
     this.iconBytes,
   });
 
@@ -17,9 +18,11 @@ class FakeInventoryDataSource implements InventoryPlatformDataSource {
   bool shouldThrow;
   LaunchResult openAppSettingsResult;
   LaunchResult openPrivacySettingsResult;
+  LaunchResult openPrivacyPolicyResult;
   Uint8List? iconBytes;
   int loadCount = 0;
   int iconLoadCount = 0;
+  int openPrivacyPolicyCalls = 0;
 
   @override
   Future<PlatformInventory> loadInventory() async {
@@ -104,5 +107,11 @@ class FakeInventoryDataSource implements InventoryPlatformDataSource {
   @override
   Future<LaunchResult> openPrivacySettings() async {
     return openPrivacySettingsResult;
+  }
+
+  @override
+  Future<LaunchResult> openPrivacyPolicy() async {
+    openPrivacyPolicyCalls += 1;
+    return openPrivacyPolicyResult;
   }
 }

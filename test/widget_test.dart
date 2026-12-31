@@ -346,6 +346,40 @@ void main() {
     },
   );
 
+  testWidgets('Privacy screen shows online policy link and opens only on tap', (
+    tester,
+  ) async {
+    final inv = FakeInventoryDataSource();
+    await tester.pumpWidget(_buildTestApp(inventoryDataSource: inv));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    final commitments = find.text('Privacy commitments');
+    await tester.scrollUntilVisible(
+      commitments,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(commitments);
+    await tester.pumpAndSettle();
+
+    final policyTile = find.byKey(const Key('privacy_policy_link_tile'));
+    await tester.ensureVisible(policyTile);
+    await tester.pumpAndSettle();
+    expect(inv.openPrivacyPolicyCalls, 0);
+
+    await tester.tap(policyTile);
+    await tester.pumpAndSettle();
+    expect(inv.openPrivacyPolicyCalls, 1);
+  });
+
   for (final locale in [const Locale('en'), const Locale('pt', 'BR')]) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       testWidgets(

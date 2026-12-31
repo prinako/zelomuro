@@ -62,6 +62,12 @@ class InventoryRepositoryImpl implements InventoryRepository {
     return _mapLaunchResult(result);
   }
 
+  @override
+  Future<SettingsLaunchResult> openPrivacyPolicy() async {
+    final result = await _dataSource.openPrivacyPolicy();
+    return _mapLaunchResult(result);
+  }
+
   InstalledApp _mapApp(PlatformApp dto) {
     final raw = dto.permissions
         .map((p) => RawPermission(name: p.name, granted: p.granted))

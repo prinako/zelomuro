@@ -112,7 +112,13 @@ Manifest property: `PROPERTY_SPECIAL_USE_FGS_SUBTYPE = "vpn"`.
 
 ---
 
-## 8. Store Graphics Checklist
+## 8. Privacy Policy URL
+
+- Public HTTPS URL (GitHub Pages from `docs/site/privacy.html`):
+  `https://prinako.github.io/zelomuro/privacy.html`
+- Before pasting into Play Console, push the workflow (`.github/workflows/pages.yml`) and enable **GitHub repo → Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## 9. Store Graphics Checklist
 
 | Asset | File | Spec |
 | :--- | :--- | :--- |

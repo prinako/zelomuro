@@ -58,4 +58,6 @@ abstract class InventoryHostApi {
   LaunchResult openAppSettings(String packageName);
 
   LaunchResult openPrivacySettings();
+
+  LaunchResult openPrivacyPolicy();
 }

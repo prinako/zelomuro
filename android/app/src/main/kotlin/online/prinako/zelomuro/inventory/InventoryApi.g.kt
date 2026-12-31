@@ -416,6 +416,7 @@ interface InventoryHostApi {
   fun loadAppIcon(packageName: String, sizePx: Long): ByteArray?
   fun openAppSettings(packageName: String): LaunchResult
   fun openPrivacySettings(): LaunchResult
+  fun openPrivacyPolicy(): LaunchResult
 
   companion object {
     /** The codec used by InventoryHostApi. */
@@ -484,6 +485,21 @@ interface InventoryHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.openPrivacySettings())
+            } catch (exception: Throwable) {
+              InventoryApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.zelomuro.InventoryHostApi.openPrivacyPolicy$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.openPrivacyPolicy())
             } catch (exception: Throwable) {
               InventoryApiPigeonUtils.wrapError(exception)
             }

@@ -337,5 +337,8 @@
   "trafficStatsBlocked": "Bloqueado {bytes}",
   "trafficStatsAttempted": "Tentado {bytes}",
   "trafficFlowBlockedBytes": "{bytes} tentado (bloqueado)",
-  "trafficFlowForwardedBytes": "{bytes} encaminhado"
+  "trafficFlowForwardedBytes": "{bytes} encaminhado",
+  "privacyPolicyLinkTitle": "Política de privacidade online",
+  "privacyPolicyLinkSub": "Abre https://prinako.github.io/zelomuro/privacy.html no navegador apenas quando tocado.",
+  "privacyPolicyOpenFailed": "Não foi possível abrir o navegador neste dispositivo."
 }

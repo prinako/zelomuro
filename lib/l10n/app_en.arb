@@ -472,5 +472,8 @@
     "placeholders": {
       "bytes": {"type": "String"}
     }
-  }
+  },
+  "privacyPolicyLinkTitle": "Online privacy policy",
+  "privacyPolicyLinkSub": "Opens https://prinako.github.io/zelomuro/privacy.html in your browser only when tapped.",
+  "privacyPolicyOpenFailed": "Could not open a web browser on this device."
 }

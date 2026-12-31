@@ -1122,4 +1122,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String trafficFlowForwardedBytes(String bytes) {
     return '$bytes encaminhado';
   }
+
+  @override
+  String get privacyPolicyLinkTitle => 'Política de privacidade online';
+
+  @override
+  String get privacyPolicyLinkSub =>
+      'Abre https://prinako.github.io/zelomuro/privacy.html no navegador apenas quando tocado.';
+
+  @override
+  String get privacyPolicyOpenFailed =>
+      'Não foi possível abrir o navegador neste dispositivo.';
 }

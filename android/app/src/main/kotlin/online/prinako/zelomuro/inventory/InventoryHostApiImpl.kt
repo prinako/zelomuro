@@ -90,6 +90,14 @@ class InventoryHostApiImpl(
         return startIntentSafely(fallbackIntent)
     }
 
+    override fun openPrivacyPolicy(): LaunchResult {
+        // Triggered strictly by an explicit user tap in PrivacyScreen.
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return startIntentSafely(intent)
+    }
+
     fun dispose() {
         executor.shutdown()
     }
@@ -189,5 +197,9 @@ class InventoryHostApiImpl(
             }
             stream.toByteArray()
         }
+    }
+
+    companion object {
+        const val PRIVACY_POLICY_URL = "https://prinako.github.io/zelomuro/privacy.html"
     }
 }

@@ -10,6 +10,8 @@ abstract interface class InventoryPlatformDataSource {
   Future<LaunchResult> openAppSettings(String packageName);
 
   Future<LaunchResult> openPrivacySettings();
+
+  Future<LaunchResult> openPrivacyPolicy();
 }
 
 class PigeonInventoryDataSource implements InventoryPlatformDataSource {
@@ -31,4 +33,7 @@ class PigeonInventoryDataSource implements InventoryPlatformDataSource {
 
   @override
   Future<LaunchResult> openPrivacySettings() => _api.openPrivacySettings();
+
+  @override
+  Future<LaunchResult> openPrivacyPolicy() => _api.openPrivacyPolicy();
 }

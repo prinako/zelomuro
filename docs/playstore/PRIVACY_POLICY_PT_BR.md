@@ -55,4 +55,6 @@ Você controla seu histórico local nos **Ajustes**:
 
 ## 7. Contato
 
-Antes de publicar esta política no Google Play, substitua esta linha pelo seu e-mail público de suporte ou link de issues do repositório.
+Dúvidas ou relatos de privacidade podem ser enviados em `https://github.com/prinako/zelomuro/issues`.
+
+URL pública (GitHub Pages): `https://prinako.github.io/zelomuro/privacy.html`.
