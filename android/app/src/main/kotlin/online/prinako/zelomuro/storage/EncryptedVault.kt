@@ -86,6 +86,16 @@ class EncryptedVault(
         }
     }
 
+    fun exportDekCopy(): ByteArray? {
+        synchronized(lock) {
+            return try {
+                keyProvider.getOrCreateDataKey().copyOf()
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+
     fun deleteEntry(name: String) {
         synchronized(lock) {
             StorageCrypto.secureDelete(File(rootDir, name))
