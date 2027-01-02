@@ -13,19 +13,22 @@ else
   FLUTTER_CMD=(fvm flutter)
 fi
 
-echo "==> 1/7 Formatting check"
+echo "==> 0/8 Rust workspace unit tests"
+cargo test --workspace --offline --manifest-path rust/Cargo.toml
+
+echo "==> 1/8 Formatting check"
 "${DART_CMD[@]}" format --output=none --set-exit-if-changed lib test integration_test pigeons
 
-echo "==> 2/7 Static analysis"
+echo "==> 2/8 Static analysis"
 "${FLUTTER_CMD[@]}" analyze
 
-echo "==> 3/7 Flutter unit & widget tests"
+echo "==> 3/8 Flutter unit & widget tests"
 "${FLUTTER_CMD[@]}" test
 
-echo "==> 4/7 Kotlin JVM unit tests"
-(cd android && ./gradlew --quiet :app:testDebugUnitTest)
+echo "==> 4/8 Kotlin JVM unit tests"
+(cd android && ./gradlew --quiet :app:testDebugUnitTest -PzelomuroSkipRustBuild=true)
 
-echo "==> 5/7 Build release APK (R8 minified & shrunk)"
+echo "==> 5/8 Build release APK (R8 minified & shrunk)"
 "${FLUTTER_CMD[@]}" build apk --release "$@"
 
 APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
@@ -35,7 +38,7 @@ if [[ -z "$AAPT2_BIN" ]]; then
   exit 1
 fi
 
-echo "==> 6/7 APK permission allowlist check"
+echo "==> 6/8 APK permission allowlist check"
 ACTUAL_PERMS="$("$AAPT2_BIN" dump permissions "$APK_PATH" | sed -n "s/^uses-permission: name='\(.*\)'/\1/p" | sort -u)"
 ALLOWED_PERMS="$(printf '%s\n' \
   'android.permission.ACCESS_NETWORK_STATE' \
@@ -43,6 +46,8 @@ ALLOWED_PERMS="$(printf '%s\n' \
   'android.permission.FOREGROUND_SERVICE_SPECIAL_USE' \
   'android.permission.INTERNET' \
   'android.permission.POST_NOTIFICATIONS' \
+  'android.permission.RECEIVE_BOOT_COMPLETED' \
+  'moe.shizuku.manager.permission.API_V23' \
   'online.prinako.zelomuro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' \
   | sort -u)"
 
@@ -53,7 +58,7 @@ if [[ "$ACTUAL_PERMS" != "$ALLOWED_PERMS" ]]; then
   exit 1
 fi
 
-echo "==> 7/7 Dependency & artifact checksum audit"
+echo "==> 7/8 Dependency & artifact checksum audit"
 TMP_DEPS="$(mktemp)"
 trap 'rm -f "$TMP_DEPS"' EXIT
 (cd android && ./gradlew --quiet :app:dependencies --configuration releaseRuntimeClasspath) > "$TMP_DEPS"

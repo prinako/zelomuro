@@ -105,3 +105,16 @@ fvm dart --disable-analytics
 ```
 
 (The app binary itself contains zero analytics code.)
+
+
+### ADR-021 Jiumi Feature Rewrite & Rust Core Review (2027-01-02)
+- **Added Android Gradle runtime dependencies**:
+  - `dev.rikka.shizuku:api:13.1.5` & `dev.rikka.shizuku:provider:13.1.5` (Apache 2.0, open-source IPC bridge for user-authorized Shizuku backend; zero telemetry/analytics/HTTP).
+- **Added Manifest permissions (2 entries, exact allowlist updated to 8)**:
+  - `moe.shizuku.manager.permission.API_V23` (opt-in Shizuku IPC authorization).
+  - `android.permission.RECEIVE_BOOT_COMPLETED` (restores persisted firewall/monitoring state after reboot or app update).
+- **Still absent**: `QUERY_ALL_PACKAGES`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`, location, camera, microphone, contacts.
+- **Rust native libraries (`rust/`, Apache 2.0)**:
+  - `libzelomuro_core.so` (`arm64-v8a`, 2.0 MB) and `libzelomuro_shell.so` (`arm64-v8a`, 296 KB).
+  - Zero networking/HTTP/telemetry crates (`serde`, `serde_json`, `thiserror`, `sha2`, `aes-gcm`, `rand`, `hex`, `base64`, `zeroize`, `zip`, `csv`, `rusqlite` bundled, `jni`, `libc`).
+  - Jiumi's GitHub update checker is **explicitly omitted** (zero app-initiated outbound traffic).

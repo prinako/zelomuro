@@ -1,0 +1,28 @@
+Zelomuro – Privacy Guardian
+Copyright (c) 2026 Prinako
+
+This product includes or adapts rule definitions, architectural designs, and protocol
+specifications derived from open-source software:
+
+1. Jiumi (https://github.com/ybblab/Jiumi)
+   Copyright (c) 2026 ybblab
+   Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+   Adapted rule files:
+     - android/app/src/main/assets/rules/access_categories.json
+     - android/app/src/main/assets/rules/app_ops.json
+     - android/app/src/main/assets/rules/attention.json
+     - android/app/src/main/assets/rules/manage.json
+     - android/app/src/main/assets/rules/permission_groups.json
+   Reimplemented components (Rust + Kotlin + Flutter):
+     - Shell privilege-drop launcher (rust/crates/zelomuro-shell-launcher)
+     - AppOps / Perfetto / proc_net / dumpsys / event-log probe engine
+     - Wireless/Network ADB, Shizuku, and Root connection modes
+     - Monitoring overview, heatmap, anomaly detection, 25-permission center,
+       app management, split-APK backup/restore, and ZIP/CSV export.
+
+2. Shizuku API (https://github.com/RikkaApps/Shizuku-API)
+   Copyright (c) RikkaApps
+   Licensed under the Apache License, Version 2.0
+
+3. Bundled Fonts (Metrophobic, Geist, Geist Mono)
+   Licensed under the SIL Open Font License, Version 1.1 (see assets/fonts/).
