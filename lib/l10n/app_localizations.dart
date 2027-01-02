@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLicenseStatus.
   ///
   /// In en, this message translates to:
-  /// **'Project license: undecided (bundled fonts are SIL OFL 1.1).'**
+  /// **'Project license: Apache License 2.0 (bundled fonts are SIL OFL 1.1).'**
   String get aboutLicenseStatus;
 
   /// No description provided for @simAttnSocialTitle.
@@ -2019,6 +2019,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open a web browser on this device.'**
   String get privacyPolicyOpenFailed;
+
+  /// No description provided for @enhancedSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced monitoring & controls'**
+  String get enhancedSectionTitle;
+
+  /// No description provided for @enhancedMonitorCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity monitor (Android 11+)'**
+  String get enhancedMonitorCardTitle;
+
+  /// No description provided for @enhancedMonitorRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Shell probe running'**
+  String get enhancedMonitorRunning;
+
+  /// No description provided for @enhancedMonitorStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhanced monitor stopped'**
+  String get enhancedMonitorStopped;
+
+  /// No description provided for @enhancedMonitorRangeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get enhancedMonitorRangeSession;
+
+  /// No description provided for @enhancedMonitorRangeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get enhancedMonitorRangeToday;
+
+  /// No description provided for @enhancedMonitorRangeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get enhancedMonitorRangeWeek;
+
+  /// No description provided for @enhancedMonitorRangeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get enhancedMonitorRangeMonth;
+
+  /// No description provided for @enhancedMonitorHeatmapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention heatmap'**
+  String get enhancedMonitorHeatmapTitle;
+
+  /// No description provided for @enhancedMonitorAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get enhancedMonitorAttentionTitle;
+
+  /// No description provided for @enhancedMonitorNoAnomalies.
+  ///
+  /// In en, this message translates to:
+  /// **'No anomalies detected in this range.'**
+  String get enhancedMonitorNoAnomalies;
+
+  /// No description provided for @enhancedMonitorOpenPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions center'**
+  String get enhancedMonitorOpenPermissions;
+
+  /// No description provided for @monitorStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start monitor'**
+  String get monitorStartAction;
+
+  /// No description provided for @monitorStopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop monitor'**
+  String get monitorStopAction;
+
+  /// No description provided for @permissionsCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions Center (25)'**
+  String get permissionsCenterTitle;
+
+  /// No description provided for @permChangedAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed apps (Undo)'**
+  String get permChangedAppsTitle;
+
+  /// No description provided for @permChangedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active change(s) made by Zelomuro'**
+  String permChangedCount(int count);
+
+  /// No description provided for @permUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get permUndoAction;
+
+  /// No description provided for @permUndoConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo changes?'**
+  String get permUndoConfirmTitle;
+
+  /// No description provided for @permUndoConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore {count} recorded change(s) for {pkg}?'**
+  String permUndoConfirmBody(String pkg, int count);
+
+  /// No description provided for @permNetworkRestrictedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN-less network restrictions (chain3)'**
+  String get permNetworkRestrictedTitle;
+
+  /// No description provided for @permChain3BlockedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by Android Connectivity firewall'**
+  String get permChain3BlockedSubtitle;
+
+  /// No description provided for @permSectionCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common permissions (12)'**
+  String get permSectionCommon;
+
+  /// No description provided for @permSectionBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Network & background (5)'**
+  String get permSectionBackground;
+
+  /// No description provided for @permSectionSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special permissions (6)'**
+  String get permSectionSpecial;
+
+  /// No description provided for @permSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System access (2 · read-only)'**
+  String get permSectionSystem;
+
+  /// No description provided for @permSystemReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by Android system settings'**
+  String get permSystemReadOnly;
+
+  /// No description provided for @permAppsAllowedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} app(s) allowed'**
+  String permAppsAllowedCount(int count);
+
+  /// No description provided for @appProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App profile & controls'**
+  String get appProfileTitle;
+
+  /// No description provided for @appProfileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile unavailable for this package.'**
+  String get appProfileUnavailable;
+
+  /// No description provided for @appManageControlsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App controls (requires active shell probe)'**
+  String get appManageControlsTitle;
+
+  /// No description provided for @appActionForceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Force stop'**
+  String get appActionForceStop;
+
+  /// No description provided for @appActionRestrictBg.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict bg'**
+  String get appActionRestrictBg;
+
+  /// No description provided for @appActionDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get appActionDisable;
+
+  /// No description provided for @appActionEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get appActionEnable;
+
+  /// No description provided for @appActionSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get appActionSuspend;
+
+  /// No description provided for @appActionBackupApk.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup APK'**
+  String get appActionBackupApk;
+
+  /// No description provided for @appActionUninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get appActionUninstall;
+
+  /// No description provided for @appSameSignerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same signing certificate'**
+  String get appSameSignerTitle;
+
+  /// No description provided for @appNativeLibsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Native libraries (.so)'**
+  String get appNativeLibsTitle;
+
+  /// No description provided for @appComponentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Components ({count})'**
+  String appComponentsTitle(int count);
+
+  /// No description provided for @appConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply {action} to {pkg}?'**
+  String appConfirmAction(String action, String pkg);
+
+  /// No description provided for @appConfirmDestructive.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to {action} {pkg}? Some actions require confirmation and may remove app data.'**
+  String appConfirmDestructive(String action, String pkg);
+
+  /// No description provided for @connectionSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection setup (4 modes)'**
+  String get connectionSetupTitle;
+
+  /// No description provided for @connectionIdentityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution identity: {identity}'**
+  String connectionIdentityLabel(String identity);
+
+  /// No description provided for @connMethodWireless.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless Debugging (Recommended)'**
+  String get connMethodWireless;
+
+  /// No description provided for @connMethodWirelessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair once on Wi-Fi with a 6-digit code. No PC or Root needed.'**
+  String get connMethodWirelessDesc;
+
+  /// No description provided for @connMethodNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Debugging (Loopback TCP)'**
+  String get connMethodNetwork;
+
+  /// No description provided for @connMethodNetworkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to an existing 127.0.0.1 ADB port on trusted networks.'**
+  String get connMethodNetworkDesc;
+
+  /// No description provided for @connMethodShizuku.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku'**
+  String get connMethodShizuku;
+
+  /// No description provided for @connMethodShizukuDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reuse an active Shizuku service for shell or root operations.'**
+  String get connMethodShizukuDesc;
+
+  /// No description provided for @connMethodRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root (su)'**
+  String get connMethodRoot;
+
+  /// No description provided for @connMethodRootDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor drops to uid 2000 via memory-safe Rust launcher.'**
+  String get connMethodRootDesc;
+
+  /// No description provided for @connectionWirelessPairingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair wireless debugging'**
+  String get connectionWirelessPairingTitle;
+
+  /// No description provided for @connectionWirelessPairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Developer Options → Wireless Debugging → Pair with code. You can also use split-screen or the Zelomuro Pair Quick Settings tile.'**
+  String get connectionWirelessPairingHint;
+
+  /// No description provided for @connectionPairingCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get connectionPairingCodeLabel;
+
+  /// No description provided for @connectionPairSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get connectionPairSubmit;
+
+  /// No description provided for @connectionDiscoverAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover service'**
+  String get connectionDiscoverAction;
+
+  /// No description provided for @connectionNetworkPortWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Only connect to trusted local networks. Zelomuro connects exclusively to 127.0.0.1.'**
+  String get connectionNetworkPortWarning;
+
+  /// No description provided for @connectionPortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Local ADB port'**
+  String get connectionPortLabel;
+
+  /// No description provided for @connectionSavePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get connectionSavePort;
+
+  /// No description provided for @connectionRequestShizuku.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Shizuku permission'**
+  String get connectionRequestShizuku;
+
+  /// No description provided for @fwVpnModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tunnel mode'**
+  String get fwVpnModeTitle;
+
+  /// No description provided for @fwVpnModeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Firewall'**
+  String get fwVpnModeFull;
+
+  /// No description provided for @fwVpnModeDnsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS-Only Logging'**
+  String get fwVpnModeDnsOnly;
+
+  /// No description provided for @fwDnsLoggingToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log DNS domains (in-memory)'**
+  String get fwDnsLoggingToggle;
+
+  /// No description provided for @fwDnsLoggingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Records queried domain names locally for correlation. No packet payloads stored.'**
+  String get fwDnsLoggingSub;
+
+  /// No description provided for @fwDnsLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS queries logged yet.'**
+  String get fwDnsLogEmpty;
+
+  /// No description provided for @activityTabTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get activityTabTimeline;
+
+  /// No description provided for @activityTabByApp.
+  ///
+  /// In en, this message translates to:
+  /// **'By App'**
+  String get activityTabByApp;
+
+  /// No description provided for @activityTabByType.
+  ///
+  /// In en, this message translates to:
+  /// **'By Type'**
+  String get activityTabByType;
+
+  /// No description provided for @activityTabPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get activityTabPermissions;
+
+  /// No description provided for @settingsExportLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export local activity (ZIP)'**
+  String get settingsExportLogsTitle;
+
+  /// No description provided for @settingsExportLogsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Streams CSV + summary.md via Android Storage Access Framework.'**
+  String get settingsExportLogsSub;
+
+  /// No description provided for @settingsNotifSummaryToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show summary in monitor notification'**
+  String get settingsNotifSummaryToggle;
+
+  /// No description provided for @settingsNotifAttentionToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention alerts'**
+  String get settingsNotifAttentionToggle;
+
+  /// No description provided for @settingsAllowPreinstalledToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow preinstalled app removal'**
+  String get settingsAllowPreinstalledToggle;
+
+  /// No description provided for @settingsAutoRefreezeToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-refreeze re-enabled apps'**
+  String get settingsAutoRefreezeToggle;
+
+  /// No description provided for @settingsExpertModeToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert mode (unlock advanced actions)'**
+  String get settingsExpertModeToggle;
 }
 
 class _AppLocalizationsDelegate

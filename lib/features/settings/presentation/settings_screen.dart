@@ -12,6 +12,8 @@ import '../../../core/widgets/zelo_top_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
 import '../../history/presentation/history_view_model.dart';
+import '../../monitor/presentation/connection_setup_screen.dart';
+import '../../monitor/presentation/enhanced_view_model.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../storage/domain/entities/vault_models.dart';
 import '../../storage/presentation/storage_view_model.dart';
@@ -364,6 +366,10 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: ZelomuroSpacing.sectionGap),
+          Text(l10n.enhancedSectionTitle, style: textTheme.titleMedium),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          const _EnhancedSettingsCard(),
+          const SizedBox(height: ZelomuroSpacing.sectionGap),
           Text(l10n.settingsPrivacySection, style: textTheme.titleMedium),
           const SizedBox(height: ZelomuroSpacing.sm),
           ZeloCard(
@@ -411,6 +417,107 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: ZelomuroSpacing.lg),
+        ],
+      ),
+    );
+  }
+}
+
+class _EnhancedSettingsCard extends ConsumerWidget {
+  const _EnhancedSettingsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final enhAsync = ref.watch(enhancedViewModelProvider);
+    final enhVm = ref.read(enhancedViewModelProvider.notifier);
+    final status = enhAsync.asData?.value.status;
+
+    return ZeloCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.cable_outlined),
+            title: Text(l10n.connectionSetupTitle),
+            subtitle: Text(
+              l10n.connectionIdentityLabel(
+                status?.executionIdentity ?? 'shell',
+              ),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ConnectionSetupScreen(),
+              ),
+            ),
+          ),
+          const Divider(),
+          ZeloSwitchTile(
+            title: l10n.settingsNotifSummaryToggle,
+            value: status?.showSummaryInNotification ?? false,
+            onChanged: (v) => enhVm.setNotificationOptions(
+              showSummary: v,
+              attentionAlerts: status?.attentionAlertsEnabled ?? true,
+            ),
+          ),
+          const Divider(),
+          ZeloSwitchTile(
+            title: l10n.settingsNotifAttentionToggle,
+            value: status?.attentionAlertsEnabled ?? true,
+            onChanged: (v) => enhVm.setNotificationOptions(
+              showSummary: status?.showSummaryInNotification ?? false,
+              attentionAlerts: v,
+            ),
+          ),
+          const Divider(),
+          ZeloSwitchTile(
+            title: l10n.settingsAllowPreinstalledToggle,
+            value: status?.allowPreinstalledUninstall ?? false,
+            onChanged: (v) => enhVm.setAppManagementOptions(
+              allowPreinstalledUninstall: v,
+              autoRefreeze: status?.autoRefreezeEnabled ?? false,
+              expertMode: status?.expertModeEnabled ?? false,
+            ),
+          ),
+          const Divider(),
+          ZeloSwitchTile(
+            title: l10n.settingsAutoRefreezeToggle,
+            value: status?.autoRefreezeEnabled ?? false,
+            onChanged: (v) => enhVm.setAppManagementOptions(
+              allowPreinstalledUninstall:
+                  status?.allowPreinstalledUninstall ?? false,
+              autoRefreeze: v,
+              expertMode: status?.expertModeEnabled ?? false,
+            ),
+          ),
+          const Divider(),
+          ZeloSwitchTile(
+            title: l10n.settingsExpertModeToggle,
+            value: status?.expertModeEnabled ?? false,
+            onChanged: (v) => enhVm.setAppManagementOptions(
+              allowPreinstalledUninstall:
+                  status?.allowPreinstalledUninstall ?? false,
+              autoRefreeze: status?.autoRefreezeEnabled ?? false,
+              expertMode: v,
+            ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.archive_outlined),
+            title: Text(l10n.settingsExportLogsTitle),
+            subtitle: Text(l10n.settingsExportLogsSub),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final now = DateTime.now().millisecondsSinceEpoch;
+              final from = now - const Duration(days: 30).inMilliseconds;
+              final res = await enhVm.exportLogsZip(fromMs: from, toMs: now);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(res.message)));
+              }
+            },
+          ),
         ],
       ),
     );

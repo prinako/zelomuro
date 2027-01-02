@@ -19,6 +19,10 @@ import '../../firewall/presentation/firewall_view_model.dart';
 import '../../firewall/presentation/widgets/firewall_consent_dialog.dart';
 import '../../history/domain/timeline_event.dart';
 import '../../history/presentation/widgets/history_event_tile.dart';
+import '../../monitor/domain/enhanced_models.dart';
+import '../../monitor/presentation/enhanced_view_model.dart';
+import '../../monitor/presentation/permissions_center_screen.dart';
+import '../../monitor/presentation/widgets/activity_charts.dart';
 import '../../shell/presentation/shell_view_model.dart';
 
 /// Live Dashboard backed by real app inventory (M1) and local VpnService state (M2).
@@ -240,6 +244,8 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(height: ZelomuroSpacing.sm),
             ],
           const SizedBox(height: ZelomuroSpacing.md),
+          const _EnhancedMonitorDashboardCard(),
+          const SizedBox(height: ZelomuroSpacing.md),
           CoverageNotice(
             icon: Icons.info_outline,
             title: l10n.firewallDisclosureTitle,
@@ -442,6 +448,122 @@ class _ProtectionHeroCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _EnhancedMonitorDashboardCard extends ConsumerWidget {
+  const _EnhancedMonitorDashboardCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final enhAsync = ref.watch(enhancedViewModelProvider);
+    final textTheme = Theme.of(context).textTheme;
+
+    return enhAsync.maybeWhen(
+      orElse: () => const SizedBox.shrink(),
+      data: (state) {
+        final running = state.status.monitoringState == 'running';
+        final report = state.overview;
+        return ZeloCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.enhancedMonitorCardTitle,
+                      style: textTheme.titleMedium,
+                    ),
+                  ),
+                  StatusPill(
+                    label: running
+                        ? l10n.enhancedMonitorRunning
+                        : l10n.enhancedMonitorStopped,
+                    icon: running
+                        ? Icons.radar_outlined
+                        : Icons.pause_circle_outline,
+                    tone: running
+                        ? StatusPillTone.protected
+                        : StatusPillTone.neutral,
+                    compact: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: ZelomuroSpacing.sm),
+              Wrap(
+                spacing: ZelomuroSpacing.xs,
+                children: [
+                  for (final r in MonitorRange.values)
+                    ChoiceChip(
+                      label: Text(switch (r) {
+                        MonitorRange.session =>
+                          l10n.enhancedMonitorRangeSession,
+                        MonitorRange.today => l10n.enhancedMonitorRangeToday,
+                        MonitorRange.week => l10n.enhancedMonitorRangeWeek,
+                        MonitorRange.month => l10n.enhancedMonitorRangeMonth,
+                      }),
+                      selected: state.range == r,
+                      onSelected: (_) => ref
+                          .read(enhancedViewModelProvider.notifier)
+                          .setRange(r),
+                    ),
+                ],
+              ),
+              const SizedBox(height: ZelomuroSpacing.sm),
+              ActivityTrendChart(buckets: report.trends, height: 88),
+              const SizedBox(height: ZelomuroSpacing.sm),
+              Text(
+                l10n.enhancedMonitorHeatmapTitle,
+                style: textTheme.labelMedium,
+              ),
+              const SizedBox(height: ZelomuroSpacing.xs),
+              AttentionHeatmap(cells: report.heatmap),
+              const SizedBox(height: ZelomuroSpacing.sm),
+              Text(
+                report.attention.isEmpty
+                    ? l10n.enhancedMonitorNoAnomalies
+                    : '${l10n.enhancedMonitorAttentionTitle}: ${report.attention.length}',
+                style: textTheme.bodySmall,
+              ),
+              const SizedBox(height: ZelomuroSpacing.sm),
+              Wrap(
+                spacing: ZelomuroSpacing.sm,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: state.status.enhancedSupported
+                        ? () => ref
+                              .read(enhancedViewModelProvider.notifier)
+                              .toggleMonitoring()
+                        : null,
+                    icon: Icon(
+                      running ? Icons.stop : Icons.play_arrow,
+                      size: 18,
+                    ),
+                    label: Text(
+                      running
+                          ? l10n.monitorStopAction
+                          : l10n.monitorStartAction,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PermissionsCenterView(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.security_outlined, size: 18),
+                    label: Text(l10n.enhancedMonitorOpenPermissions),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

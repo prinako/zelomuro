@@ -247,15 +247,7 @@ void main() {
           )
           .first,
     );
-    await tester.drag(
-      find
-          .descendant(
-            of: find.byType(SettingsScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-      const Offset(0, -160),
-    );
+    await tester.ensureVisible(wipeTile);
     await tester.pumpAndSettle();
 
     await tester.tap(wipeTile);
