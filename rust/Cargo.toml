@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/zelomuro-net",
+    "crates/zelomuro-probe-engine",
+    "crates/zelomuro-analytics",
+    "crates/zelomuro-adb",
+    "crates/zelomuro-shell-launcher",
+    "crates/zelomuro-jni",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+sha2 = "0.10"
+aes-gcm = "0.10"
+rand = "0.8"
+hex = "0.4"
+base64 = "0.22"
+zeroize = { version = "1", features = ["derive"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+csv = "1"
+rusqlite = { version = "0.32", features = ["bundled", "serialize"] }
+jni = "0.21"
+libc = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = "z"
+strip = "symbols"
+panic = "unwind"

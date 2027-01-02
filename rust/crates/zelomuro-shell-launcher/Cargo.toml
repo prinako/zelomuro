@@ -1,0 +1,12 @@
+[package]
+name = "zelomuro-shell-launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "zelomuro-shell-launcher"
+path = "src/main.rs"
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true

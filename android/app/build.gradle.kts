@@ -34,6 +34,14 @@ android {
 
     buildFeatures {
         buildConfig = true
+        aidl = true
+    }
+
+    packaging {
+        jniLibs {
+            // Required so libzelomuro_shell.so is extracted to nativeLibraryDir for exec().
+            useLegacyPackaging = true
+        }
     }
 
     bundle {
@@ -105,8 +113,80 @@ flutter {
 }
 
 dependencies {
+    // User-authorized Shizuku backend (Apache 2.0, zero telemetry).
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     // JVM unit-test dependency only (never bundled into release APK).
     testImplementation("junit:junit:4.13.2")
+}
+
+// ---------------------------------------------------------------------------
+// Rust NDK Cross-Compilation (libzelomuro_core.so + libzelomuro_shell.so)
+// ---------------------------------------------------------------------------
+val skipRustBuild = (project.findProperty("zelomuroSkipRustBuild") as? String)?.toBoolean() == true
+
+val buildRustNativeLibs = tasks.register("buildRustNativeLibs") {
+    group = "build"
+    description = "Cross-compiles Rust workspace crates into jniLibs for Android."
+    enabled = !skipRustBuild
+
+    val rustDir = rootProject.file("../rust")
+    val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
+    inputs.dir(rustDir)
+    outputs.dir(jniLibsDir)
+
+    doLast {
+        val ndkHome = System.getenv("ANDROID_NDK_HOME")
+            ?: File(System.getProperty("user.home"), "Android/Sdk/ndk/28.2.13676358").absolutePath
+        val toolchainBin = File(ndkHome, "toolchains/llvm/prebuilt/linux-x86_64/bin")
+        val cargoBin = File(System.getProperty("user.home"), ".cargo/bin/cargo")
+            .takeIf { it.exists() }?.absolutePath ?: "cargo"
+
+        val targets = listOf(
+            Triple("aarch64-linux-android", "arm64-v8a", "aarch64-linux-android30-clang"),
+            Triple("x86_64-linux-android", "x86_64", "x86_64-linux-android30-clang"),
+        )
+
+        for ((rustTriple, abi, clangName) in targets) {
+            val clang = File(toolchainBin, clangName)
+            if (!clang.exists()) {
+                logger.warn("NDK clang not found for $rustTriple at ${clang.absolutePath}; skipping $abi")
+                continue
+            }
+            val envKey = rustTriple.uppercase().replace("-", "_")
+            val pb = ProcessBuilder(
+                cargoBin,
+                "build",
+                "--release",
+                "--target",
+                rustTriple,
+                "-p",
+                "zelomuro-jni",
+                "-p",
+                "zelomuro-shell-launcher",
+            ).directory(rustDir).inheritIO()
+            val env = pb.environment()
+            env["CARGO_TARGET_${envKey}_LINKER"] = clang.absolutePath
+            env["CC_${rustTriple.replace("-", "_")}"] = clang.absolutePath
+            env["AR_${rustTriple.replace("-", "_")}"] = File(toolchainBin, "llvm-ar").absolutePath
+            val exit = pb.start().waitFor()
+            if (exit != 0) {
+                throw GradleException("Rust build failed for $rustTriple with exit code $exit")
+            }
+
+            val abiDir = jniLibsDir.dir(abi).asFile
+            abiDir.mkdirs()
+            val outDir = File(rustDir, "target/$rustTriple/release")
+            File(outDir, "libzelomuro_core.so").copyTo(File(abiDir, "libzelomuro_core.so"), overwrite = true)
+            File(outDir, "zelomuro-shell-launcher").copyTo(File(abiDir, "libzelomuro_shell.so"), overwrite = true)
+        }
+    }
+}
+
+if (!skipRustBuild) {
+    tasks.named("preBuild") {
+        dependsOn(buildRustNativeLibs)
+    }
 }
 
 // Workaround for Flutter 3.50.4: GeneratedPluginRegistrant.java in src/main/java
