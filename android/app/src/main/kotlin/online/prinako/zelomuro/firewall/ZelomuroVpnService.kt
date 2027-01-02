@@ -104,13 +104,29 @@ class ZelomuroVpnService : VpnService() {
         FirewallController.policyEngine.resetCounters()
         FirewallController.updateNetwork(readCurrentTransport())
 
+        val mode = FirewallController.vpnMode
         val builder = Builder()
             .setSession("Zelomuro")
             .setMtu(TUN_MTU)
             .addAddress(TUN_IPV4, 30)
-            .addRoute("0.0.0.0", 0)
-            .addAddress(TUN_IPV6, 128)
-            .addRoute("::", 0)
+
+        val dnsServers = readSystemDnsServers()
+        if (mode == VpnMode.DNS_ONLY) {
+            // Route only a private virtual DNS sink IP so non-DNS traffic stays direct.
+            builder.addDnsServer(DNS_ONLY_SINK_IPV4)
+            builder.addRoute(DNS_ONLY_SINK_IPV4, 32)
+            for (bypassPkg in FirewallController.dnsLogBuffer.bypassPackages) {
+                try {
+                    builder.addDisallowedApplication(bypassPkg)
+                } catch (_: Throwable) {
+                }
+            }
+        } else {
+            builder
+                .addRoute("0.0.0.0", 0)
+                .addAddress(TUN_IPV6, 128)
+                .addRoute("::", 0)
+        }
 
         try {
             builder.addDisallowedApplication(packageName)
@@ -133,11 +149,12 @@ class ZelomuroVpnService : VpnService() {
             } catch (_: Throwable) {
             }
         }
-        val dnsServers = readSystemDnsServers()
-        for (dns in dnsServers) {
-            try {
-                builder.addDnsServer(dns)
-            } catch (_: IllegalArgumentException) {
+        if (mode == VpnMode.FULL_FIREWALL) {
+            for (dns in dnsServers) {
+                try {
+                    builder.addDnsServer(dns)
+                } catch (_: IllegalArgumentException) {
+                }
             }
         }
 
@@ -262,9 +279,25 @@ class ZelomuroVpnService : VpnService() {
             packet.dstPort == DNS_PORT &&
             packet.payloadLength > 0
         ) {
-            DnsNameParser.extractQueryDomain(raw, packet.payloadOffset, packet.payloadLength)
+            val dnsSlice = raw.copyOfRange(packet.payloadOffset, packet.payloadOffset + packet.payloadLength)
+            online.prinako.zelomuro.nativebridge.ZelomuroNative.safeDnsQuestionName(dnsSlice)
+                ?: DnsNameParser.extractQueryDomain(raw, packet.payloadOffset, packet.payloadLength)
         } else {
             null
+        }
+
+        if (observableDomain != null && FirewallController.dnsLogBuffer.enabled) {
+            FirewallController.dnsLogBuffer.record(
+                DnsObservation(
+                    timestampMs = System.currentTimeMillis(),
+                    uid = attribution.uid ?: -1,
+                    packageName = attribution.packageName,
+                    domain = observableDomain,
+                    qtype = 1,
+                    rcode = 0,
+                    answers = emptyList(),
+                ),
+            )
         }
 
         val isBlocked = decision.action == PolicyEngine.DecisionAction.BLOCK
@@ -301,11 +334,13 @@ class ZelomuroVpnService : VpnService() {
                     appLabel = attribution.appLabel,
                     sharedPackages = attribution.sharedPackages,
                 )
-                val refused = DnsNameParser.buildDnsRefusedResponse(
-                    raw,
-                    packet.payloadOffset,
-                    packet.payloadLength,
-                )
+                val dnsSlice = raw.copyOfRange(packet.payloadOffset, packet.payloadOffset + packet.payloadLength)
+                val refused = online.prinako.zelomuro.nativebridge.ZelomuroNative.safeBuildDnsRefused(dnsSlice)
+                    ?: DnsNameParser.buildDnsRefusedResponse(
+                        raw,
+                        packet.payloadOffset,
+                        packet.payloadLength,
+                    )
                 if (refused != null) {
                     val replyPacket = PacketParser.buildUdpPacket(
                         srcAddress = packet.dstAddress,
@@ -631,6 +666,7 @@ class ZelomuroVpnService : VpnService() {
         private const val TUN_POLL_TIMEOUT_MS = 300
         private const val DNS_PORT = 53
         private const val TUN_IPV4 = "10.215.173.1"
+        private const val DNS_ONLY_SINK_IPV4 = "10.215.173.2"
         private const val TUN_IPV6 = "fd00:1:fd00:1:fd00:1:fd00:1"
     }
 }
