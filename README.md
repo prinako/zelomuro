@@ -58,7 +58,7 @@ fvm flutter build apk --release
 
 ## License
 
-Project license: **undecided** (no root `LICENSE` file yet). Bundled fonts are licensed under SIL Open Font License 1.1 (see `assets/fonts/*/OFL.txt` and the in-app **About → Open-source & font licenses** page).
+Zelomuro is licensed under the [Apache License, Version 2.0](LICENSE) (see [NOTICE](NOTICE) for third-party attributions). Bundled fonts are licensed under SIL Open Font License 1.1 (see `assets/fonts/*/OFL.txt` and the in-app **About → Open-source & font licenses** page).
 
 ## Website reference
 

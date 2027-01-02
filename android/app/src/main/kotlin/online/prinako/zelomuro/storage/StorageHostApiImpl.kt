@@ -69,6 +69,8 @@ class StorageHostApiImpl(
     }
 
     override fun wipeAllData() {
+        online.prinako.zelomuro.monitor.MonitorController.wipeAll(activity)
+        online.prinako.zelomuro.monitor.AppBackupManager.wipeAllBackups(activity)
         vault.wipeAll()
         FirewallController.resetAllState(activity)
     }

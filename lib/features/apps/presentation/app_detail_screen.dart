@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
 import '../../history/presentation/history_view_model.dart';
 import '../../history/presentation/widgets/history_event_tile.dart';
+import '../../monitor/presentation/app_profile_screen.dart';
 import '../domain/entities/installed_app.dart';
 import '../domain/entities/settings_launch_result.dart';
 import 'apps_view_model.dart';
@@ -51,6 +52,15 @@ class AppDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(currentApp?.label ?? l10n.appDetailTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.appProfileTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AppProfileScreen(packageName: packageName),
+              ),
+            ),
+            icon: const Icon(Icons.tune_outlined),
+          ),
           IconButton(
             tooltip: l10n.actionRefresh,
             onPressed: viewModel.refresh,

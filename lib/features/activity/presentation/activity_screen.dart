@@ -17,6 +17,8 @@ import '../../firewall/domain/entities/firewall_models.dart';
 import '../../firewall/presentation/firewall_view_model.dart';
 import '../../history/presentation/history_view_model.dart';
 import '../../history/presentation/widgets/history_event_tile.dart';
+import '../../monitor/presentation/enhanced_view_model.dart';
+import '../../monitor/presentation/permissions_center_screen.dart';
 
 class ActivityScreen extends ConsumerStatefulWidget {
   const ActivityScreen({super.key});
@@ -72,6 +74,32 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       body: ListView(
         padding: const EdgeInsets.all(ZelomuroSpacing.pageMargin),
         children: [
+          ZeloCard(
+            padding: const EdgeInsets.all(ZelomuroSpacing.sm),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.security_outlined),
+              title: Text(l10n.permissionsCenterTitle),
+              subtitle: Text(
+                l10n.permAppsAllowedCount(
+                  ref
+                          .watch(enhancedViewModelProvider)
+                          .asData
+                          ?.value
+                          .ownedChanges
+                          .length ??
+                      0,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PermissionsCenterView(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: ZelomuroSpacing.sm),
           ZeloCard(
             padding: EdgeInsets.zero,
             child: Column(

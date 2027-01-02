@@ -13,6 +13,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../apps/domain/entities/installed_app.dart';
 import '../../apps/presentation/apps_view_model.dart';
 import '../../apps/presentation/widgets/app_icon_avatar.dart';
+import '../../monitor/domain/enhanced_models.dart';
+import '../../monitor/presentation/enhanced_view_model.dart';
 import '../domain/entities/firewall_models.dart';
 import 'firewall_view_model.dart';
 import 'widgets/firewall_consent_dialog.dart';
@@ -170,6 +172,8 @@ class _FirewallScreenState extends ConsumerState<FirewallScreen> {
             icon: Icons.enhanced_encryption_outlined,
             text: l10n.fwRulesPersistedNote,
           ),
+          const SizedBox(height: ZelomuroSpacing.sm),
+          const _VpnModeAndDnsCard(),
           const SizedBox(height: ZelomuroSpacing.sectionGap),
           SectionHeader(title: l10n.fwRulesTitle, count: filteredApps.length),
           const SizedBox(height: ZelomuroSpacing.sm),
@@ -290,6 +294,88 @@ class _FirewallAppRuleTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _VpnModeAndDnsCard extends ConsumerWidget {
+  const _VpnModeAndDnsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final enhAsync = ref.watch(enhancedViewModelProvider);
+    final enhVm = ref.read(enhancedViewModelProvider.notifier);
+
+    return enhAsync.maybeWhen(
+      orElse: () => const SizedBox.shrink(),
+      data: (state) {
+        final mode = state.status.vpnMode;
+        final dnsEnabled = state.status.dnsLoggingEnabled;
+        return ZeloCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.fwVpnModeTitle,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: ZelomuroSpacing.xs),
+              Wrap(
+                spacing: ZelomuroSpacing.xs,
+                children: [
+                  ChoiceChip(
+                    label: Text(l10n.fwVpnModeFull),
+                    selected: mode == EnhancedVpnMode.fullFirewall,
+                    onSelected: (_) => enhVm.setVpnMode(
+                      mode: EnhancedVpnMode.fullFirewall,
+                      dnsLoggingEnabled: dnsEnabled,
+                    ),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.fwVpnModeDnsOnly),
+                    selected: mode == EnhancedVpnMode.dnsOnly,
+                    onSelected: (_) => enhVm.setVpnMode(
+                      mode: EnhancedVpnMode.dnsOnly,
+                      dnsLoggingEnabled: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ZelomuroSpacing.xs),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.fwDnsLoggingToggle),
+                subtitle: Text(l10n.fwDnsLoggingSub),
+                value: dnsEnabled,
+                onChanged: (v) =>
+                    enhVm.setVpnMode(mode: mode, dnsLoggingEnabled: v),
+              ),
+              if (dnsEnabled) ...[
+                const Divider(),
+                if (state.dnsLogs.isEmpty)
+                  Text(
+                    l10n.fwDnsLogEmpty,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  ...state.dnsLogs
+                      .take(5)
+                      .map(
+                        (d) => Text(
+                          '${d.domain} (${d.packageName ?? "uid:${d.uid}"})',
+                          style: ZelomuroTypography.mono(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ).copyWith(fontSize: 11),
+                        ),
+                      ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

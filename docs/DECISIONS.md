@@ -83,3 +83,14 @@
   4. Separate `bytesIn` (received), `bytesOut` (forwarded), `bytesBlocked` (blocked), `bytesAttemptedOut` (`bytesOut + bytesBlocked`), `unidentifiedCount`, and `perAppAttributionSupported` (`Build.VERSION.SDK_INT >= 29`). Disable per-app switches and show honest OS-limit / tracker-coverage notices (unencrypted UDP/53 only) in EN and pt-BR.
   5. Wire `HistoryViewModel` to `history.enc` with dynamic retention enforcement (`updateRetention`, `pruneNow` on app resume/Activity refresh) and full wipe-all reset across native & Flutter layers.
 - **Consequence**: Resolves all 13 findings from the independent source-code review with zero new permissions and zero new runtime dependencies. Physical-device validation remains required before any public release.
+
+
+## ADR-021: Jiumi Feature Rewrite with Rust Native Engine & Opt-In Enhanced Mode (2027-01-02)
+
+- **Decision**: Port all local monitoring, analytics, 25-permission center, `chain3` VPN-less firewall, DNS-only domain logging, app profiling, freeze/suspend/backup/uninstall, and SAF ZIP/CSV export features of Jiumi (Apache 2.0) into Zelomuro, keeping stock Android (`minSdk = 26`) as a zero-privilege baseline and gating deep shell-probe features behind opt-in **Enhanced Mode (`API 30+`, `arm64-v8a`)**.
+- **Rust Native Workspace (`rust/`)**: Performance- and memory-safety-critical subsystems run in Rust (`libzelomuro_core.so` 2.0 MB + `libzelomuro_shell.so` 296 KB): `zelomuro-net` (IPv4/IPv6 + TCP/UDP/DNS + tracker matcher), `zelomuro-probe-engine` (zero-copy Perfetto `.pftrace`, `/proc/net`, `dumpsys`, `am_proc_start`, disk spool), `zelomuro-analytics` (11-table SQLite encrypted with `VaultStore`'s AES-256-GCM DEK, 30-day reports/heatmap/anomalies, streaming ZIP/CSV export), `zelomuro-adb` (ADB wire framing, RSA-2048 struct encoding, AES-128-GCM pairing cipher/HKDF), and `zelomuro-shell-launcher` (memory-safe privilege drop to `uid 2000` / `u:r:shell:s0`).
+- **Privacy Preserved**:
+  - Jiumi's GitHub update checker is **omitted** (zero app-initiated outbound traffic).
+  - No `QUERY_ALL_PACKAGES` and no broad storage permissions added.
+  - Permission allowlist expanded strictly to add `moe.shizuku.manager.permission.API_V23` (Shizuku `13.1.5`, Apache 2.0) and `android.permission.RECEIVE_BOOT_COMPLETED` (reboot recovery).
+  - Monitoring SQLite snapshots are encrypted with the existing Keystore-wrapped DEK and erased by `wipeAllData()`.

@@ -23,8 +23,15 @@ import online.prinako.zelomuro.storage.VaultStore
 object FirewallController {
     val policyEngine = PolicyEngine()
     val flowBuffer = FlowRingBuffer(capacity = 500)
+    val dnsLogBuffer = DnsLogBuffer(capacity = 500)
     val trackerMatcher = TrackerRuleMatcher(maxAlerts = 200)
     val gapTracker = MonitoringGapTracker(capacity = 100)
+
+    @Volatile
+    var vpnMode: VpnMode = VpnMode.FULL_FIREWALL
+
+    @Volatile
+    var dnsLoggingPausedForOtherVpn: Boolean = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val callbackScope = CoroutineScope(Dispatchers.Main)

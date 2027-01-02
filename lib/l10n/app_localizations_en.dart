@@ -532,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLicenseStatus =>
-      'Project license: undecided (bundled fonts are SIL OFL 1.1).';
+      'Project license: Apache License 2.0 (bundled fonts are SIL OFL 1.1).';
 
   @override
   String get simAttnSocialTitle => 'Luminary Social (example)';
@@ -1125,4 +1125,270 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPolicyOpenFailed =>
       'Could not open a web browser on this device.';
+
+  @override
+  String get enhancedSectionTitle => 'Enhanced monitoring & controls';
+
+  @override
+  String get enhancedMonitorCardTitle => 'Activity monitor (Android 11+)';
+
+  @override
+  String get enhancedMonitorRunning => 'Shell probe running';
+
+  @override
+  String get enhancedMonitorStopped => 'Enhanced monitor stopped';
+
+  @override
+  String get enhancedMonitorRangeSession => 'Session';
+
+  @override
+  String get enhancedMonitorRangeToday => 'Today';
+
+  @override
+  String get enhancedMonitorRangeWeek => '7 days';
+
+  @override
+  String get enhancedMonitorRangeMonth => '30 days';
+
+  @override
+  String get enhancedMonitorHeatmapTitle => 'Attention heatmap';
+
+  @override
+  String get enhancedMonitorAttentionTitle => 'Needs attention';
+
+  @override
+  String get enhancedMonitorNoAnomalies =>
+      'No anomalies detected in this range.';
+
+  @override
+  String get enhancedMonitorOpenPermissions => 'Permissions center';
+
+  @override
+  String get monitorStartAction => 'Start monitor';
+
+  @override
+  String get monitorStopAction => 'Stop monitor';
+
+  @override
+  String get permissionsCenterTitle => 'Permissions Center (25)';
+
+  @override
+  String get permChangedAppsTitle => 'Changed apps (Undo)';
+
+  @override
+  String permChangedCount(int count) {
+    return '$count active change(s) made by Zelomuro';
+  }
+
+  @override
+  String get permUndoAction => 'Undo';
+
+  @override
+  String get permUndoConfirmTitle => 'Undo changes?';
+
+  @override
+  String permUndoConfirmBody(String pkg, int count) {
+    return 'Restore $count recorded change(s) for $pkg?';
+  }
+
+  @override
+  String get permNetworkRestrictedTitle =>
+      'VPN-less network restrictions (chain3)';
+
+  @override
+  String get permChain3BlockedSubtitle =>
+      'Blocked by Android Connectivity firewall';
+
+  @override
+  String get permSectionCommon => 'Common permissions (12)';
+
+  @override
+  String get permSectionBackground => 'Network & background (5)';
+
+  @override
+  String get permSectionSpecial => 'Special permissions (6)';
+
+  @override
+  String get permSectionSystem => 'System access (2 · read-only)';
+
+  @override
+  String get permSystemReadOnly => 'Managed by Android system settings';
+
+  @override
+  String permAppsAllowedCount(int count) {
+    return '$count app(s) allowed';
+  }
+
+  @override
+  String get appProfileTitle => 'App profile & controls';
+
+  @override
+  String get appProfileUnavailable => 'Profile unavailable for this package.';
+
+  @override
+  String get appManageControlsTitle =>
+      'App controls (requires active shell probe)';
+
+  @override
+  String get appActionForceStop => 'Force stop';
+
+  @override
+  String get appActionRestrictBg => 'Restrict bg';
+
+  @override
+  String get appActionDisable => 'Disable';
+
+  @override
+  String get appActionEnable => 'Enable';
+
+  @override
+  String get appActionSuspend => 'Suspend';
+
+  @override
+  String get appActionBackupApk => 'Backup APK';
+
+  @override
+  String get appActionUninstall => 'Uninstall';
+
+  @override
+  String get appSameSignerTitle => 'Same signing certificate';
+
+  @override
+  String get appNativeLibsTitle => 'Native libraries (.so)';
+
+  @override
+  String appComponentsTitle(int count) {
+    return 'Components ($count)';
+  }
+
+  @override
+  String appConfirmAction(String action, String pkg) {
+    return 'Apply $action to $pkg?';
+  }
+
+  @override
+  String appConfirmDestructive(String action, String pkg) {
+    return 'Are you sure you want to $action $pkg? Some actions require confirmation and may remove app data.';
+  }
+
+  @override
+  String get connectionSetupTitle => 'Connection setup (4 modes)';
+
+  @override
+  String connectionIdentityLabel(String identity) {
+    return 'Execution identity: $identity';
+  }
+
+  @override
+  String get connMethodWireless => 'Wireless Debugging (Recommended)';
+
+  @override
+  String get connMethodWirelessDesc =>
+      'Pair once on Wi-Fi with a 6-digit code. No PC or Root needed.';
+
+  @override
+  String get connMethodNetwork => 'Network Debugging (Loopback TCP)';
+
+  @override
+  String get connMethodNetworkDesc =>
+      'Connect to an existing 127.0.0.1 ADB port on trusted networks.';
+
+  @override
+  String get connMethodShizuku => 'Shizuku';
+
+  @override
+  String get connMethodShizukuDesc =>
+      'Reuse an active Shizuku service for shell or root operations.';
+
+  @override
+  String get connMethodRoot => 'Root (su)';
+
+  @override
+  String get connMethodRootDesc =>
+      'Monitor drops to uid 2000 via memory-safe Rust launcher.';
+
+  @override
+  String get connectionWirelessPairingTitle => 'Pair wireless debugging';
+
+  @override
+  String get connectionWirelessPairingHint =>
+      'Open Developer Options → Wireless Debugging → Pair with code. You can also use split-screen or the Zelomuro Pair Quick Settings tile.';
+
+  @override
+  String get connectionPairingCodeLabel => '6-digit code';
+
+  @override
+  String get connectionPairSubmit => 'Pair';
+
+  @override
+  String get connectionDiscoverAction => 'Discover service';
+
+  @override
+  String get connectionNetworkPortWarning =>
+      'Only connect to trusted local networks. Zelomuro connects exclusively to 127.0.0.1.';
+
+  @override
+  String get connectionPortLabel => 'Local ADB port';
+
+  @override
+  String get connectionSavePort => 'Save';
+
+  @override
+  String get connectionRequestShizuku => 'Request Shizuku permission';
+
+  @override
+  String get fwVpnModeTitle => 'Tunnel mode';
+
+  @override
+  String get fwVpnModeFull => 'Full Firewall';
+
+  @override
+  String get fwVpnModeDnsOnly => 'DNS-Only Logging';
+
+  @override
+  String get fwDnsLoggingToggle => 'Log DNS domains (in-memory)';
+
+  @override
+  String get fwDnsLoggingSub =>
+      'Records queried domain names locally for correlation. No packet payloads stored.';
+
+  @override
+  String get fwDnsLogEmpty => 'No DNS queries logged yet.';
+
+  @override
+  String get activityTabTimeline => 'Timeline';
+
+  @override
+  String get activityTabByApp => 'By App';
+
+  @override
+  String get activityTabByType => 'By Type';
+
+  @override
+  String get activityTabPermissions => 'Permissions';
+
+  @override
+  String get settingsExportLogsTitle => 'Export local activity (ZIP)';
+
+  @override
+  String get settingsExportLogsSub =>
+      'Streams CSV + summary.md via Android Storage Access Framework.';
+
+  @override
+  String get settingsNotifSummaryToggle =>
+      'Show summary in monitor notification';
+
+  @override
+  String get settingsNotifAttentionToggle => 'Attention alerts';
+
+  @override
+  String get settingsAllowPreinstalledToggle =>
+      'Allow preinstalled app removal';
+
+  @override
+  String get settingsAutoRefreezeToggle => 'Auto-refreeze re-enabled apps';
+
+  @override
+  String get settingsExpertModeToggle =>
+      'Expert mode (unlock advanced actions)';
 }
